@@ -1,0 +1,13 @@
+# Bénéfice 2035 projeté
+
+Estimation en cours d'année du bénéfice BNC (déclaration 2035, régime de la déclaration contrôlée) d'un professionnel libéral.
+
+- Application statique en un fichier (`index.html`), sans serveur ni compte.
+- Import de relevés bancaires PDF (Crédit Mutuel) ou CSV, classement automatique dans les rubriques de la 2035.
+- Projection au 31 décembre, options Madelin / barème kilométrique, déductions médecin secteur 1, amortissements.
+- Les données personnelles intégrées sont chiffrées (AES-GCM, clé dérivée PBKDF2) ; sans mot de passe, l'application s'ouvre vide.
+- Les saisies et imports restent dans le navigateur (localStorage).
+
+Lecture des PDF : [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0, voir `pdfjs-LICENSE.txt`).
+
+Outil d'estimation, ne remplace pas la déclaration établie avec l'expert-comptable ou l'AGA.
