@@ -18,6 +18,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import secrets
 import shutil
 import sys
@@ -49,13 +50,28 @@ def assembler():
     return modele.replace('/*IMPORT*/', module_import)
 
 
-def chiffrer(donnees_json, mot_de_passe):
-    """Chiffre les données ; le résultat est lu par deriveKey() et openData() dans la page."""
+def sel_publie(dossier):
+    """Sel du bloc chiffré déjà publié dans <dossier>/index.html, ou None.
+
+    L'état enregistré par la page (réglages, imports) est chiffré avec une clé dérivée du mot de passe ET de ce sel :
+    le conserver d'une publication à l'autre évite de rendre cet état illisible après chaque reconstruction."""
+    try:
+        with open(os.path.join(dossier, 'index.html'), encoding='utf-8') as f:
+            m = re.search(r'const ENC=\{[^}]*"salt":"([A-Za-z0-9+/=]+)"', f.read())
+        return base64.b64decode(m.group(1)) if m else None
+    except (OSError, ValueError):
+        return None
+
+
+def chiffrer(donnees_json, mot_de_passe, sel=None):
+    """Chiffre les données ; le résultat est lu par deriveKey() et openData() dans la page.
+
+    Le sel peut être réutilisé (même mot de passe, même clé) ; le vecteur d'initialisation, lui, est toujours neuf."""
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-    sel, iv = secrets.token_bytes(16), secrets.token_bytes(12)
+    sel, iv = sel or secrets.token_bytes(16), secrets.token_bytes(12)
     cle = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=sel, iterations=ITERATIONS).derive(mot_de_passe.encode())
     # AESGCM.encrypt renvoie texte chiffré + étiquette, le format attendu par WebCrypto.
     texte_chiffre = AESGCM(cle).encrypt(iv, donnees_json.encode(), None)
@@ -100,7 +116,7 @@ def main():
             mot_de_passe = f.read().strip()
         if len(mot_de_passe) < 12:
             sys.exit('Mot de passe trop court (12 caractères minimum).')
-        publique = html.replace('const ENC=/*ENC*/null;', 'const ENC=' + js(chiffrer(donnees, mot_de_passe)) + ';')
+        publique = html.replace('const ENC=/*ENC*/null;', 'const ENC=' + js(chiffrer(donnees, mot_de_passe, sel_publie(a.out))) + ';')
         ecrire(a.out, publique, avec_pdfjs=os.path.realpath(a.out) != RACINE)
         print('Version publique chiffrée écrite dans', a.out)
 

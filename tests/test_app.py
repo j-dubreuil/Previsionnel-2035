@@ -11,12 +11,14 @@ Aucun test n'affiche ni n'écrit de donnée personnelle.
 import functools
 import http.server
 import os
+import re
 import socketserver
 import sys
 import threading
 
 from playwright.sync_api import sync_playwright
 
+FICHIERS_STATIQUES = ['pdf.min.mjs', 'pdf.worker.min.mjs']
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = os.path.join(RACINE, 'tests', 'fixtures', 'releve-test.csv')
 echecs = []
@@ -156,6 +158,66 @@ def tests_deverrouillage(nav, url, mot_de_passe):
     page.close()
 
 
+def tests_reconstruction(nav):
+    """Régression : après une reconstruction avec le même mot de passe, l'état enregistré doit rester lisible."""
+    import json, shutil, subprocess, tempfile
+    print('Reconstruction du bloc chiffré')
+    with tempfile.TemporaryDirectory() as tmp:
+        pub, donnees, pw = os.path.join(tmp, 'pub'), os.path.join(tmp, 'data.json'), os.path.join(tmp, 'pw')
+        with open(donnees, 'w') as f:
+            json.dump({'ops': [], 'ref': {}, 'defaults': {'km': {'cv': '5', 'elec': 'non', 'ytd': '1234', 'an': ''}}, 'ver': 1}, f)
+        with open(pw, 'w') as f:
+            f.write('mot-de-passe-de-test-123')
+        def construire():
+            subprocess.run([sys.executable, os.path.join(RACINE, 'build.py'), '--data', donnees, '--password-file', pw, '--out', pub],
+                           check=True, capture_output=True)
+        construire()
+        for n in FICHIERS_STATIQUES:
+            shutil.copy(os.path.join(RACINE, n), pub)
+        class Silencieux(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+        srv = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Silencieux, directory=pub))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        url = f'http://127.0.0.1:{srv.server_address[1]}/'
+        ctx = nav.new_context()
+        page = ctx.new_page()
+        page.goto(url)
+        page.fill('#pw', 'mot-de-passe-de-test-123')
+        page.click('#lock button[type=submit]')
+        page.wait_for_timeout(2500)
+        avant = page.evaluate("localStorage.getItem('benef2035-v6e')")
+        verifier(avant is not None, 'état chiffré enregistré')
+        salt1 = re.search(r'"salt":"([^"]+)"', open(os.path.join(pub, 'index.html')).read()).group(1)
+        construire()
+        salt2 = re.search(r'"salt":"([^"]+)"', open(os.path.join(pub, 'index.html')).read()).group(1)
+        verifier(salt1 == salt2, 'le sel est conservé d\'une publication à l\'autre')
+        page.reload()
+        page.wait_for_timeout(1500)
+        if page.is_visible('#lock'):
+            page.fill('#pw', 'mot-de-passe-de-test-123')
+            page.click('#lock button[type=submit]')
+            page.wait_for_timeout(2500)
+        verifier(not page.is_visible('#lock'), 'déverrouillage après reconstruction')
+        verifier(page.evaluate("!document.querySelector('#stlost')"), "aucun avertissement d'état perdu")
+        verifier(page.evaluate("localStorage.getItem('benef2035-v6e-old')") is None, "aucune mise de côté d'ancien état")
+        # Mot de passe différent : l'ancien état est mis de côté et l'utilisateur est prévenu.
+        avant = page.evaluate("localStorage.getItem('benef2035-v6e')")
+        with open(pw, 'w') as f:
+            f.write('un-autre-mot-de-passe-456')
+        construire()
+        page.evaluate("indexedDB.deleteDatabase('benef2035')")
+        page.reload()
+        page.wait_for_timeout(1500)
+        page.fill('#pw', 'un-autre-mot-de-passe-456')
+        page.click('#lock button[type=submit]')
+        page.wait_for_timeout(2500)
+        verifier(page.evaluate("!!document.querySelector('#stlost')"), "avertissement affiché quand l'état est illisible")
+        verifier(page.evaluate("localStorage.getItem('benef2035-v6e-old')") == avant, "l'ancien état est conservé de côté")
+        ctx.close()
+        srv.shutdown()
+
+
 def main():
     srv, url = serveur()
     try:
@@ -166,6 +228,7 @@ def main():
             fichier = os.environ.get('BENEF_PW_FILE')
             if fichier:
                 tests_deverrouillage(nav, url, open(os.path.expanduser(fichier)).read().strip())
+            tests_reconstruction(nav)
             nav.close()
     finally:
         srv.shutdown()

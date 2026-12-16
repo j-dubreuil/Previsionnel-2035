@@ -399,7 +399,8 @@ if(!DATA&&ENC){let key=await keyLoad();
  if(key){try{DATA=await openData(key);KEYC=key;if(SHARED)await keyDel()}catch(e){await keyDel()}}}
 // État chiffré (réglages, catégories, imports) : lisible seulement avec la clé.
 let ST=null;
-if(KEYC){try{const o=JSON.parse(localStorage.getItem('benef2035-v6e'));if(o)ST=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(o.iv)},KEYC,b64(o.ct))))}catch(e){ST=null}}
+let STLOST=false;
+if(KEYC){try{const o=JSON.parse(localStorage.getItem('benef2035-v6e'));if(o)ST=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(o.iv)},KEYC,b64(o.ct))))}catch(e){ST=null;STLOST=!!localStorage.getItem('benef2035-v6e')}}
 main(DATA,ST);
 function main(DATA,ST){
 // Clés de stockage : v6 = état en clair (usage sans données personnelles), v6e = état chiffré, v5 = ancien format (migration).
@@ -454,6 +455,12 @@ S.manual??=[];
 let OPS=[];const refreshOps=()=>{OPS=(DATA?DATA.ops:[]).concat(S.extra,S.manual)};
 // Enregistrement : chiffré avec la clé quand les données personnelles sont ouvertes, en clair sinon.
 let saveSeq=0;
+// État enregistré illisible avec la clé actuelle (mot de passe changé ou bloc chiffré reconstruit avec un autre sel) :
+// on le met de côté avant que le prochain enregistrement ne l'écrase, et on le dit à l'écran.
+if(STLOST){try{localStorage.setItem('benef2035-v6e-old',localStorage.getItem(KEYE))}catch(e){}
+ const w=document.createElement('div');w.className='ko';w.setAttribute('role','alert');
+ w.textContent='Vos réglages et imports enregistrés n’ont pas pu être relus avec ce mot de passe : l’application repart des valeurs par défaut. L’ancien état est conservé de côté dans ce navigateur.';
+ w.id='stlost';w.style.cssText='margin:0;padding:10px 16px;background:#fde8e8;color:#8a1c1c;font-size:15px';document.body.prepend(w)}
 const save=()=>{if(KEYC&&DATA){const n=++saveSeq,iv=crypto.getRandomValues(new Uint8Array(12));
  crypto.subtle.encrypt({name:'AES-GCM',iv},KEYC,new TextEncoder().encode(JSON.stringify(S))).then(ct=>{if(n!==saveSeq)return;
  try{localStorage.setItem(KEYE,JSON.stringify({iv:ub64(iv),ct:ub64(ct)}));localStorage.removeItem(KEY5);localStorage.removeItem(KEY)}catch(e){}}).catch(()=>{});return}
