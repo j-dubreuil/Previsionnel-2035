@@ -1,0 +1,6 @@
+# Seule l'application est publiée ; les sources, le build et les tests restent dans le dépôt.
+src/
+tests/
+build.py
+README.md
+LICENSE

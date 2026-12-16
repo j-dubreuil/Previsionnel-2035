@@ -1,0 +1,7 @@
+Copyright (c) 2026 j-dubreuil. Tous droits réservés.
+
+Le code de ce dépôt est publié pour consultation. Aucune licence de réutilisation, de modification
+ou de redistribution n'est accordée sans autorisation écrite du titulaire.
+
+Composant tiers : pdf.js (pdf.min.mjs, pdf.worker.min.mjs), Copyright Mozilla Foundation,
+distribué sous licence Apache 2.0 (voir pdfjs-LICENSE.txt).

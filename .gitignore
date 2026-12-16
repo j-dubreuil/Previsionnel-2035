@@ -1,0 +1,11 @@
+# Données personnelles et secrets : toujours hors du dépôt (voir README, « Construire »).
+data.json
+*.pw
+.pw
+prive/
+build/
+*.pdf
+# Fichiers techniques
+__pycache__/
+*.pyc
+.DS_Store

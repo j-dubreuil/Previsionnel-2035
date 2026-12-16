@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bénéfice 2035 projeté</title>
+<link rel="icon" href="data:,">
+<!-- Politique de sécurité : seuls les fichiers de l'application et le script en ligne sont autorisés ; aucun appel externe. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+/* VOICE: outil de pilotage financier, net et sûr, comme une note de cabinet comptable bien tenue
+   IDEA: la liasse 2035 qui se remplit toute seule : rubriques à gauche, résultat qui bouge en direct
+   PICTURE: grand bénéfice projeté + cascade recettes → charges → bénéfice dans une bande bleu nuit
+   COLOUR and TYPE: deep sea #0a2540, sky #8fd3ff, white, signal pink #ff5c8a ; police système (aucune police externe), 300 très grand + 400/600
+   LAYOUT: bande résultat pleine largeur, puis colonne de saisie par blocs de la déclaration, synthèse en fin */
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;
+--bg:light-dark(#ffffff,#071b30);--ink:light-dark(#0a2540,#e8f1fa);--mut:light-dark(#4a6178,#9bb3c9);
+--line:light-dark(#dbe4ee,#1d3753);--field:light-dark(#f3f7fb,#0d2640);--soft:light-dark(#eef4fa,#0b2239)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);font-weight:500}
+.hero{background:var(--sea);color:#fff}
+.hero h1{font-size:18px;font-weight:600;color:var(--sky)}
+.hero .sub{color:#b9cde0;margin:4px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:28px;align-items:start}
+.big{font-size:clamp(48px,8.5vw,104px);font-weight:300;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.lbl{color:#b9cde0;font-size:15px}
+.range{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:16px}
+.range b{font-weight:600;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px;border-top:1px solid #23466d;padding-top:18px}
+.kpis div span{display:block;color:#b9cde0;font-size:13px}
+.kpis div b{font-size:20px;font-weight:500;white-space:nowrap}
+.prog{height:6px;background:#23466d;border-radius:3px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sky);transition:width .4s}
+.casc{display:grid;gap:10px}
+.cr{display:grid;grid-template-columns:9.5em minmax(0,1fr) 7.5em;align-items:center;gap:12px;font-size:15px}
+.cr .t{color:#cfe0ef}.cr .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{position:relative;height:26px}
+.bar{position:absolute;top:0;bottom:0;border-radius:3px;transition:left .4s,width .4s}
+.bar.pos{background:var(--sky)}.bar.neg{background:var(--pink)}.bar.res{background:#fff}
+.cr.tot{border-top:1px solid #23466d;padding-top:10px;font-weight:600}
+.note{font-size:13px;color:#8fa9c2;margin-top:18px}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:22px;font-size:15px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+section{padding:clamp(28px,4vw,48px) 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.lead{color:var(--mut);max-width:70ch;margin:8px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px 20px}
+label.f{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+input,select{font:inherit;font-size:16px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
+input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input:disabled{opacity:.45}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+:root:not([data-theme=light]) .seg button[aria-pressed=true]{background:light-dark(var(--sea),var(--sky));color:light-dark(#fff,var(--sea));border-color:light-dark(var(--sea),var(--sky))}
+.hint{font-size:14px;color:var(--mut);margin-top:10px}
+.rows{display:grid;gap:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 140px 150px 130px 120px 44px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row.hd{font-size:13px;color:var(--mut);border-bottom:2px solid var(--line)}
+.row.hd span:nth-child(n+2){text-align:right}.row.hd span:nth-child(3){text-align:left}
+.row .nm{font-size:15px}.row .nm small{display:block;color:var(--mut);font-size:13px}
+.row .pj{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ml{display:none;font-size:13px;color:var(--mut)}
+.immo .row{grid-template-columns:minmax(0,1fr) 100px 150px 120px 70px 100px 100px 100px 44px}
+.x{width:44px;height:44px;border:0;background:transparent;color:var(--mut);font-size:22px;border-radius:8px;cursor:pointer}
+.x:hover{background:var(--soft);color:var(--pink)}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.toast{font-size:14px;color:var(--mut)}
+.toast button{font:inherit;color:var(--pink);background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-size:13px;color:var(--mut);font-weight:500;border-bottom:2px solid var(--line)}
+tr.sum td{font-weight:600}tr.final td{font-weight:700;font-size:18px;border-top:2px solid var(--ink);border-bottom:0}
+td.ref{color:var(--mut)}tr.final td.ref{color:var(--mut)}
+td.sub{padding-left:22px;color:var(--mut)}
+.casc2{display:grid;gap:6px}
+.cs{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 8em;gap:12px;align-items:center;font-size:15px;padding:4px 0}
+.cs .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cs .tr{height:14px;background:var(--soft);border-radius:3px;overflow:hidden}.cs .tr i{display:block;height:100%;border-radius:3px}
+.cs.in i{background:light-dark(#2f86c8,var(--sky))}.cs.out i{background:var(--pink)}.cs.ex i{background:var(--mut)}
+.cs h3{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mut);margin-top:10px}
+table.ops select{height:38px;font-size:14px;max-width:260px}
+table.ops td:nth-child(2){white-space:normal;text-align:left;font-size:15px}
+table.ops td.neg{color:light-dark(#c2185b,var(--pink))}
+table.ops tr.ex td{opacity:.6}
+@media(max-width:600px){table.ops thead{display:none}table.ops tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--line)}table.ops td{border:0;padding:2px 0}table.ops td:nth-child(2),table.ops td:nth-child(4){grid-column:1/-1}table.ops td:nth-child(1){text-align:left;color:var(--mut)}table.ops select{max-width:none}.cs{grid-template-columns:minmax(0,1fr) 7em}.cs .tr{grid-column:1/-1;grid-row:2}}
+.oh{font-size:17px;font-weight:600;margin:22px 0 10px}
+.lock{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px;padding:14px;border:1px solid #23466d;border-radius:10px}
+.lock .lt{font-weight:600}.lock input[type=password]{max-width:240px;background:#0d2f52;color:#fff;border-color:#2b5684}
+.lock .rm{font-size:14px;color:#b9cde0;display:flex;gap:6px;align-items:center}.lock .rm input{width:18px;height:18px}
+#pwmsg{color:var(--pink);font-size:14px}
+.lk{font:inherit;font-size:13px;background:none;border:0;color:var(--sky);text-decoration:underline;cursor:pointer;min-height:32px}
+.implog{font-size:14px;display:grid;gap:4px;margin-bottom:14px}.implog .ok{color:light-dark(#1b7a3d,#7fd89b)}.implog .ko{color:light-dark(#c2185b,var(--pink))}
+.tabs{align-items:center}.tab{font-weight:600}.tab[aria-current=page]{background:var(--sea);color:#fff}
+:root:not([data-theme=light]) .tab[aria-current=page]{background:light-dark(var(--sea),var(--sky));color:light-dark(#fff,var(--sea))}
+.tabs .sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 6px}
+.tabs:not([data-v=est]) .sec,.tabs:not([data-v=est]) .sep{display:none}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--pink);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.opsv{border-bottom:0}
+.kmap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px}
+.kmap .pend{font-size:14px;color:light-dark(#b3135a,var(--pink))}.kmap .done{font-size:14px;color:light-dark(#1b7a3d,#7fd89b)}
+.doccards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin:24px 0 8px}
+.dc{border:1px solid var(--line);border-radius:12px;padding:18px}.dc h3{font-size:18px;font-weight:600}.dc p{color:var(--mut);margin:8px 0 0;font-size:15px}
+.doc{margin-top:28px}.dhead h3{font-size:22px;font-weight:600}.dhead p{margin:4px 0;color:var(--mut)}.dhead .who{color:var(--ink);font-weight:500}.dhead .warn{color:var(--pink)}.dhead .gen{font-size:13px}
+.doc h4{font-size:16px;margin:24px 0 8px}
+table.dt{font-size:14px}table.dt th{white-space:normal}table.dt td.lb{text-align:left;white-space:normal;min-width:12em}table.dt td:nth-child(2){white-space:nowrap}
+table.dt tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+#docLivre th:nth-child(-n+5),#docLivre td:nth-child(-n+5),#docReg th:nth-child(1),#docReg th:nth-child(4),#docReg td:nth-child(4){text-align:left}table.dt tr.vf td{color:light-dark(#b3135a,var(--pink))}table.rc{max-width:560px}
+.dnote{font-size:14px;color:var(--mut);max-width:90ch}
+@media print{@page{size:A4 landscape;margin:10mm}
+body{background:#fff;color:#000;font-size:10pt}body>header,nav,#vEst,#vOps,.ident,.doccards,.docs>.lead,.docs>.dh,#docenv,#docmsg{display:none!important}
+#vDocs{display:block!important}main.band{padding:0}body[data-print=livre] #docReg,body[data-print=reg] #docLivre{display:none!important}
+body[data-print=livre] #docLivre,body[data-print=reg] #docReg{display:block!important}
+body[data-print=decl] #vDocs{display:none!important}body[data-print=decl] #vDecl{display:block!important}#vDecl .seg,#vDecl .acts,#vDecl .lead{display:none!important}.dform{break-inside:auto}.dform h3{break-after:avoid}table.decl tr.sub td{background:none}.fcode{background:none!important;color:#000!important;border:1px solid #000}.scroll{overflow:visible}
+table.dt{font-size:8pt}table.dt th,table.dt td{padding:3px 4px;border-color:#999}thead{display:table-header-group}tfoot{display:table-row-group}tr{break-inside:avoid}.dhead .who,.dhead p{color:#000}}
+.dform{margin-top:30px}.dform h3{font-size:19px;font-weight:600;margin-bottom:6px}
+.fcode{display:inline-block;background:var(--sea);color:#fff;border-radius:6px;padding:2px 8px;font-size:13px;margin-right:6px;vertical-align:2px}
+:root:not([data-theme=light]) .fcode{background:light-dark(var(--sea),var(--sky));color:light-dark(#fff,var(--sea))}
+table.decl th:nth-child(-n+3),table.decl td:nth-child(-n+3){text-align:left}table.decl td.cc{font-weight:700;width:4.5em}
+table.decl td.lb small{display:block;color:light-dark(#b3135a,var(--pink));font-size:12.5px;line-height:1.35;margin-top:2px}
+table.decl td.v{font-weight:600}table.decl td.rf{color:var(--mut)}table.decl tr.sub td{background:var(--soft)}
+table.decl tr.tot td{font-weight:700;border-top:2px solid var(--ink)}table.decl tr.zero td{color:var(--mut)}table.decl tr.zero td.v{font-weight:400}
+.chk{font-weight:600}
+.man{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:4px 0 26px}.man .oh{margin-top:0}
+.rp span{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink)}.rp input{width:20px;height:20px}
+.mtag{display:inline-block;font-size:12px;padding:0 6px;border-radius:8px;background:var(--soft);color:var(--mut);margin-left:4px}
+table.mant td{padding:8px 6px}
+.catb{font:inherit;font-size:14px;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;text-align:left}.catb:hover{border-color:var(--ink)}
+.foot{font-size:14px;color:var(--mut);max-width:80ch}
+@media(max-width:760px){
+.top{grid-template-columns:minmax(0,1fr)}
+.row,.immo .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:8px}
+.row.hd{display:none}
+.row .nm{grid-column:1/-1}
+.ml{display:block}
+.row .pj{text-align:left;align-self:end;padding-bottom:10px}
+.row .x{justify-self:end}
+}
+@media(max-width:520px){.cr{grid-template-columns:7.5em minmax(0,1fr) 6.2em;font-size:14px;gap:8px}.kpis b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.bar,.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero">
+<div class="wrap">
+<h1>Bénéfice BNC projeté — déclaration 2035</h1>
+<p class="sub" id="sub">Estimation au 31 décembre, en comptabilité de trésorerie</p>
+<form id="lock" class="lock" hidden><span class="lt">Données personnelles chiffrées.</span><input type="password" id="pw" placeholder="Mot de passe" autocomplete="current-password" aria-label="Mot de passe"><label class="rm"><input type="checkbox" id="pwr"> Se souvenir sur cet appareil</label><button class="btn pri" type="submit">Déverrouiller</button><span id="pwmsg" aria-live="polite"></span></form>
+<div class="top">
+<div>
+<div class="lbl">Bénéfice projeté à la clôture (scénario central)</div>
+<div class="big" id="res">—</div>
+<div class="range"><span>Prudent <b id="pru">—</b></span><span>Optimiste <b id="opt">—</b></span></div>
+<div class="kpis">
+<div><span>Bénéfice à date</span><b id="bytd">—</b></div>
+<div><span id="mlab">Bénéfice N-1</span><b id="marge">—</b></div>
+<div><span>Exercice écoulé</span><b id="ecoule">—</b><div class="prog"><i id="progbar"></i></div></div>
+</div>
+</div>
+<div class="casc" id="casc" aria-label="Passage des recettes au bénéfice projeté"></div>
+</div>
+
+<p class="note"><span id="note"></span> <button class="lk" id="relock" type="button" hidden>Verrouiller</button></p>
+</div>
+</header>
+
+<nav class="scroll tabs" id="tabs" aria-label="Navigation">
+<a href="#estimation" class="tab" data-tab="est">Estimation</a><a href="#operations" class="tab" data-tab="ops">Opérations<span class="badge" id="opsBadge" hidden></span></a><a href="#documents" class="tab" data-tab="docs">Documents</a><a href="#declaration" class="tab" data-tab="decl">Déclaration</a><span class="sep" aria-hidden="true"></span>
+<a class="sec" href="#parametres">Paramètres</a><a class="sec" href="#options">Options</a><a class="sec" href="#recettes">Recettes</a><a class="sec" href="#depenses">Dépenses</a><a class="sec" href="#amortissements">Amortissements</a><a class="sec" href="#retraitements">Retraitements</a><a class="sec" href="#synthese">Synthèse</a>
+</nav>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+<div id="vEst">
+
+<section id="parametres">
+<h2>La date de situation fixe la part d’année restant à projeter</h2>
+<p class="lead">Saisissez la date jusqu’à laquelle vos montants « à date » sont arrêtés (en général, la date du dernier relevé bancaire rapproché).</p>
+<div class="grid">
+<label class="f">Date de situation<input type="date" id="date" data-k="date"></label>
+<label class="f">Écart des scénarios sur les recettes restantes (%)<input type="number" inputmode="decimal" step="1" min="0" data-k="ecart"></label>
+</div>
+<div class="acts">
+<button class="btn" id="bSample" type="button">Rétablir les réglages d’origine</button>
+<button class="btn" id="bClear" type="button">Tout remettre à zéro</button>
+<span class="toast" id="toast" aria-live="polite"></span>
+</div>
+</section>
+
+<section id="options">
+<h2>Deux choix modifient les charges déductibles</h2>
+<p class="lead">Le statut de votre contrat de prévoyance ou de retraite, et la façon de déduire vos frais de voiture.</p>
+<h3 class="oh">Cotisations facultatives</h3>
+<div class="seg" data-opt="madelin" role="group" aria-label="Contrat Madelin">
+<button type="button" data-v="oui">Contrat Madelin : déductible</button>
+<button type="button" data-v="non">Contrat hors Madelin : non déductible</button>
+</div>
+<p class="hint" id="madinfo"></p>
+<h3 class="oh">Frais de véhicule</h3>
+<div class="seg" data-opt="veh" role="group" aria-label="Frais de véhicule">
+<button type="button" data-v="reel">Frais réels (relevés)</button>
+<button type="button" data-v="bareme">Barème kilométrique</button>
+</div>
+<div id="bkf" hidden>
+<div class="grid" style="margin-top:18px">
+<label class="f">Puissance fiscale<select data-kd="cv"><option value="3">3 CV et moins</option><option value="4">4 CV</option><option value="5">5 CV</option><option value="6">6 CV</option><option value="7">7 CV et plus</option></select></label>
+<label class="f">Motorisation<select data-kd="elec"><option value="non">Thermique, hybride ou hydrogène</option><option value="oui">100 % électrique (+20 %)</option></select></label>
+<label class="f">Km professionnels parcourus à date<input type="number" inputmode="numeric" data-kd="ytd"></label>
+<label class="f">Km professionnels prévus sur l’année (vide = prorata)<input type="number" inputmode="numeric" data-kd="an"></label>
+</div>
+<div class="kmap"><button class="btn pri" type="button" id="bKm">Appliquer</button><span id="kmPend" aria-live="polite"></span></div>
+</div>
+<p class="hint" id="vehinfo"></p>
+</section>
+
+
+
+<section id="recettes">
+<h2>Les recettes se projettent selon votre rythme d’activité</h2>
+<p class="lead">Recettes encaissées depuis le 1er janvier, calculées depuis l’onglet Opérations (vous pouvez les modifier ; elles sont recalculées si vous changez la date de situation ou une catégorie). Choisissez la méthode qui ressemble le plus à votre activité.</p>
+<div class="seg" id="methode" role="group" aria-label="Méthode de projection des recettes">
+<button type="button" data-m="saison">Saisonnalité N-1</button>
+<button type="button" data-m="rythme">Rythme des 3 derniers mois</button>
+<button type="button" data-m="prorata">Prorata du temps</button>
+</div>
+<p class="hint" id="mhint"></p>
+<div class="grid" style="margin-top:18px">
+<label class="f">Honoraires encaissés à date<input type="number" inputmode="decimal" data-k="rec.ytd"></label>
+<label class="f">Dont encaissés sur les 3 derniers mois<input type="number" inputmode="decimal" data-k="rec.last3"></label>
+<label class="f">Recettes N-1, année complète<input type="number" inputmode="decimal" data-k="rec.n1tot"></label>
+<label class="f">Recettes N-1 à la même date<input type="number" inputmode="decimal" data-k="rec.n1date"></label>
+<label class="f">Débours et rétrocessions à date (à déduire)<input type="number" inputmode="decimal" data-k="rec.debours"></label>
+<label class="f">Gains divers à date (CPTS, MSP, SISA…)<input type="number" inputmode="decimal" data-k="rec.gains"></label>
+</div>
+</section>
+
+<section id="depenses">
+<h2>Chaque dépense se projette à sa façon</h2>
+<p class="lead">Montant payé à date, puis mode de projection : <b>Prorata</b> pour les dépenses régulières, <b>Mensuel</b> pour un montant fixe par mois restant, <b>Reste connu</b> pour une échéance identifiée (CFE, solde URSSAF), <b>Terminé</b> si plus rien n’est attendu.</p>
+<div class="rows" id="charges"></div>
+</section>
+
+<section id="amortissements" class="immo">
+<h2>Les amortissements comptent pour l’année entière</h2>
+<p class="lead">Le plan d’amortissement est calculé pour chaque bien : linéaire au prorata des jours la première année, ou dégressif avec passage au linéaire. Les colonnes « antérieurs » et « imposée » permettent de reprendre, pour l’exercice affiché seulement, un montant différent retenu par l’expert-comptable ; laissées vides, elles affichent le calcul en gris. <span id="immonote"></span></p>
+<div class="rows" id="immos"></div>
+<div class="acts"><button class="btn" type="button" id="addImmo">Ajouter une immobilisation</button></div>
+</section>
+
+<section id="retraitements">
+<h2>Les retraitements font passer du résultat comptable au résultat fiscal</h2>
+<p class="lead">La CSG/CRDS est payée avec vos cotisations URSSAF ; sa part non déductible est réintégrée. Elle est projetée au même rythme que la ligne des cotisations sociales obligatoires.</p>
+<div class="grid">
+<label class="f">CSG/CRDS comprise dans les cotisations URSSAF payées à date<span id="csgnote"></span><input type="number" inputmode="decimal" data-k="csg.montant"></label>
+<label class="f">Part non déductible (%) — à vérifier pour l’année<input type="number" inputmode="decimal" step="0.1" data-k="csg.part"></label>
+<label class="f">Autres réintégrations sur l’année (quote-part privée…)<input type="number" inputmode="decimal" data-k="reint"></label>
+<label class="f">Déductions diverses sur l’année (exonérations, abattements…)<input type="number" inputmode="decimal" data-k="deduc"></label>
+</div>
+<h3 class="oh">Médecin conventionné secteur 1</h3>
+<div class="seg" data-opt="s1" role="group" aria-label="Médecin conventionné secteur 1">
+<button type="button" data-v="oui">Déductions secteur 1 appliquées</button>
+<button type="button" data-v="non">Pas de déductions secteur 1</button>
+</div>
+<div class="grid" style="margin-top:16px">
+<label class="f">Déduction complémentaire sur les honoraires conventionnés (%)<input type="number" inputmode="decimal" step="0.1" data-k="s1r3"></label>
+<label class="f">Honoraires non conventionnés sur l’année, exclus de la base des 3 % (€)<input type="number" inputmode="decimal" data-k="s1nc" placeholder="0"></label>
+<label class="f">Déduction forfaitaire « frais » sur les recettes totales (%)<input type="number" inputmode="decimal" step="0.1" data-k="s1r2"></label>
+<label class="f">Abattement forfaitaire groupe III (€)<input type="number" inputmode="decimal" data-k="s1g3"></label>
+</div>
+<p class="hint"><span id="s1note"></span>Ces trois déductions sont réservées aux médecins conventionnés secteur 1.</p>
+<p class="hint">Valeur proposée : 2,9 points non déductibles (CSG 2,4 + CRDS 0,5) sur 9,7 points au total, soit 29,9 %. Vérifiez les taux en vigueur.</p>
+</section>
+
+<section id="synthese">
+<h2>Synthèse, ligne par ligne</h2>
+<p class="lead">Ce qui est constaté à date, ce qui est projeté au 31 décembre, et le réel de l’année précédente arrêté par l’expert-comptable, s’il est connu.<span id="synnote"></span></p>
+<div class="scroll"><table id="tab"><thead><tr><th>Rubrique</th><th>À date</th><th>Projeté 31/12</th><th id="refh">Réel N-1</th></tr></thead><tbody></tbody></table></div>
+<div class="acts"><button class="btn pri" type="button" id="copy">Copier la synthèse</button><span class="toast" id="ctoast" aria-live="polite"></span></div>
+<p class="foot" style="margin-top:24px">Prototype d’estimation. Il ne traite pas les plus-values et moins-values de cession, la TVA (recettes et dépenses à saisir TTC si vous n’y êtes pas assujetti), l’usage mixte d’un véhicule ou d’un local, ni les exercices incomplets. Pour la déclaration réelle, rapprochez-vous de votre expert-comptable ou de votre AGA.</p>
+</section>
+
+</div>
+<div id="vDocs" hidden>
+<section class="opsv docs">
+<h2 class="dh">Documents comptables obligatoires</h2>
+<p class="lead">Le livre-journal des recettes et des dépenses et le registre des immobilisations et des amortissements sont tenus à partir des opérations classées et de la section Amortissements, pour l’exercice de la date de situation. Corrigez le classement ou les immobilisations, puis régénérez.</p>
+<div class="grid ident">
+<label class="f">Nom et prénom<input type="text" data-k="ident.nom" autocomplete="name"></label>
+<label class="f">Profession<input type="text" data-k="ident.prof"></label>
+<label class="f">SIRET<input type="text" data-k="ident.siret" inputmode="numeric"></label>
+<label class="f">Adresse professionnelle<input type="text" data-k="ident.adr"></label>
+</div>
+<div class="doccards">
+<div class="dc"><h3>Livre-journal des recettes et des dépenses</h3><p>Toutes les opérations de l’exercice, dans l’ordre chronologique : date, libellé, mode de règlement, imputation 2035, recettes, dépenses.</p>
+<div class="acts"><button class="btn" type="button" data-show="livre">Afficher</button><button class="btn pri" type="button" data-dl="livre">Télécharger (CSV / Excel)</button><button class="btn" type="button" data-print="livre">Imprimer / PDF</button><button class="btn" type="button" data-copy="livre">Copier</button></div></div>
+<div class="dc"><h3>Registre des immobilisations et des amortissements</h3><p>Chaque bien : date de mise en service, valeur d’origine, mode et durée, amortissements antérieurs, dotation de l’exercice, valeur nette.</p>
+<div class="acts"><button class="btn" type="button" data-show="reg">Afficher</button><button class="btn pri" type="button" data-dl="reg">Télécharger (CSV / Excel)</button><button class="btn" type="button" data-print="reg">Imprimer / PDF</button><button class="btn" type="button" data-copy="reg">Copier</button></div></div>
+</div>
+<p class="hint" id="docenv"></p><p class="toast" id="docmsg" aria-live="polite"></p>
+<div class="doc" id="docLivre"></div><div class="doc" id="docReg" hidden></div>
+</section>
+</div>
+<div id="vDecl" hidden>
+<section class="opsv decls">
+<h2>Déclaration 2035 : montants à reporter</h2>
+<p class="lead">Chaque case de la 2035 et de ses annexes, calculée pour l’exercice en cours selon la méthode retenue par l’expert-comptable sur la déclaration 2025, avec le montant de l’an dernier en regard. Les remarques en couleur signalent une case à vérifier.</p>
+<div class="seg" data-opt="declMode" role="group" aria-label="Montants"><button type="button" data-v="proj">Projetés au 31 décembre</button><button type="button" data-v="ytd">Constatés à la date de situation</button></div>
+<p class="hint" id="declHead"></p>
+<div class="acts"><button class="btn pri" type="button" data-ddl="">Télécharger (CSV / Excel)</button><button class="btn" type="button" data-dprint="">Imprimer / PDF</button><button class="btn" type="button" data-dcopy="">Copier</button><span class="toast" id="declmsg" aria-live="polite"></span></div>
+<p class="hint chk" id="declChk"></p>
+<div id="declForms"></div>
+<p class="foot" style="margin-top:24px">Codes des cases d’après les formulaires 2035 de l’édition 2026 (revenus 2025) ; l’édition 2027 pour les revenus 2026 peut en modifier certains. Montants arrondis à l’euro, sans centimes, comme sur le formulaire. Document d’aide au remplissage : la déclaration reste à établir avec votre expert-comptable ou votre AGA.</p>
+</section>
+</div>
+<div id="vOps" hidden>
+<section id="releves" class="opsv">
+<h2>Opérations : importer et classer</h2>
+<p class="lead">Chaque opération est rangée dans une rubrique de la 2035. Changez la catégorie d’une ligne : les recettes, dépenses et le bénéfice se recalculent. Les virements personnels, apports, impôts personnels et lignes douteuses sont exclus du calcul.</p>
+<div class="acts" style="margin-top:0;margin-bottom:18px"><button class="btn pri" type="button" id="bImp">Importer des relevés</button><input type="file" id="imp" accept=".pdf,.csv,.txt,application/pdf,text/csv" multiple hidden><button class="btn" type="button" id="bRmImp">Retirer les opérations importées</button></div>
+<p class="hint" style="margin-top:-6px">Relevés PDF du Crédit Mutuel ou export CSV (date, libellé, débit/crédit ou montant). Les opérations déjà présentes sont ignorées ; les nouvelles sont classées automatiquement et la date de situation avance jusqu’à la dernière opération.</p>
+<div id="implog" class="implog" aria-live="polite"></div>
+<div class="man">
+<h3 class="oh">Opérations hors compte bancaire</h3>
+<p class="hint">Recettes en espèces non déposées, dépenses payées depuis un autre compte (loyer, intérim, cotisations…). Elles comptent dans l’estimation, le livre-journal et la déclaration comme les opérations bancaires.</p>
+<div class="seg" id="presets" role="group" aria-label="Modèles"><button type="button" data-preset="esp">Espèces encaissées</button><button type="button" data-preset="loyer">Loyer</button><button type="button" data-preset="interim">Personnel intérimaire</button><button type="button" data-preset="autre">Autre</button></div>
+<form id="manf" class="grid" style="margin-top:14px">
+<label class="f">Date<input type="date" id="mdate" required></label>
+<label class="f">Libellé<input type="text" id="mlib" required placeholder="Ex. loyer du cabinet"></label>
+<label class="f">Montant (€)<input type="number" inputmode="decimal" step="0.01" min="0" id="mamt" required></label>
+<label class="f">Rubrique<select id="mcat"></select></label>
+<label class="f rp"><span><input type="checkbox" id="mrep"> Répéter chaque mois jusqu’en décembre</span></label>
+<div class="f"><span>&nbsp;</span><button class="btn pri" type="submit">Ajouter</button></div>
+</form>
+<p class="toast" id="manmsg" aria-live="polite"></p>
+<div class="scroll"><table class="ops mant" id="mantab"><tbody></tbody></table></div>
+</div>
+<div class="casc2" id="catsum"></div>
+<div class="grid" style="margin-top:22px">
+<label class="f">Afficher<select id="fcat"></select></label>
+<label class="f">Période<select id="fyear"><option value="ex">Exercice en cours</option></select></label>
+<label class="f">Rechercher un libellé<input type="search" id="fq" placeholder="CPAM, URSSAF, Doctolib…"></label>
+</div>
+<p class="hint" id="opcount"></p>
+<div class="scroll"><table class="ops" id="optab"><thead><tr><th>Date</th><th>Opération</th><th>Montant</th><th>Catégorie</th></tr></thead><tbody></tbody></table></div>
+</section>
+</div>
+</div>
+</main>
+
+<script>
+// Données personnelles injectées par build.py : PLAIN (version privée, en clair) ou ENC (version publique, chiffrée).
+const PLAIN=/*PLAIN*/null;
+const ENC=/*ENC*/null;
+(async()=>{
+// ---- Coffre : dérivation de la clé, conservation sans mot de passe, chiffrement de l'état ----
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+const ub64=u=>{let s='';new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+// Sur *.github.io, l'origine (et donc le stockage du navigateur) est partagée par tous les sites du même compte :
+// on n'y conserve aucune clé d'un chargement à l'autre.
+const SHARED=/\.github\.io$/i.test(location.hostname);
+const LEGACY_PW='benef2035-pw'; // ancien stockage du mot de passe en clair, supprimé à la première ouverture
+// Clé AES-GCM dérivée du mot de passe (PBKDF2-SHA-256, sel et nombre d'itérations fournis par ENC), non exportable.
+async function deriveKey(pw){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function openData(key){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.iv)},key,b64(ENC.ct))))}
+// IndexedDB est le seul stockage capable de garder une CryptoKey sans l'exporter.
+function idb(mode,fn){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('benef2035',1)}catch(e){return rej(e)}
+r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>rej(r.error);
+r.onsuccess=()=>{const db=r.result,tx=db.transaction('k',mode),q=fn(tx.objectStore('k'));let out;if(q)q.onsuccess=()=>out=q.result;
+tx.oncomplete=()=>{db.close();res(out)};tx.onerror=()=>{db.close();rej(tx.error)}}})}
+const keyDel=()=>idb('readwrite',s=>s.delete('cle')).catch(()=>{});
+// Une clé « de session » n'est valable que dans l'onglet qui l'a créée (marqueur en sessionStorage).
+async function keyLoad(){const r=await idb('readonly',s=>s.get('cle')).catch(()=>null);
+if(!r||!ENC||r.salt!==ENC.salt)return null; // clé d'une version précédente : le sel a changé
+if(r.session){let ok=false;try{ok=sessionStorage.getItem('benef2035-session')===r.id}catch(e){}if(!ok){await keyDel();return null}}
+return r.key}
+async function keySave(key,remember){const id=String(Date.now())+Math.random().toString(36).slice(2);const session=!remember||SHARED;
+if(session){try{sessionStorage.setItem('benef2035-session',id)}catch(e){}}
+await idb('readwrite',s=>s.put({key,salt:ENC.salt,session,id},'cle')).catch(()=>{})}
+let DATA=PLAIN,KEYC=null;
+if(!DATA&&ENC){let key=await keyLoad();
+ if(!key){// Migration : un mot de passe enregistré par une version antérieure est converti en clé puis effacé.
+  let pw=null,rem=false;try{pw=sessionStorage.getItem(LEGACY_PW);if(!pw){pw=localStorage.getItem(LEGACY_PW);rem=!!pw}}catch(e){}
+  if(pw){try{key=await deriveKey(pw);await keySave(key,rem)}catch(e){key=null}}}
+ try{sessionStorage.removeItem(LEGACY_PW);localStorage.removeItem(LEGACY_PW)}catch(e){}
+ if(key){try{DATA=await openData(key);KEYC=key;if(SHARED)await keyDel()}catch(e){await keyDel()}}}
+// État chiffré (réglages, catégories, imports) : lisible seulement avec la clé.
+let ST=null;
+if(KEYC){try{const o=JSON.parse(localStorage.getItem('benef2035-v6e'));if(o)ST=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(o.iv)},KEYC,b64(o.ct))))}catch(e){ST=null}}
+main(DATA,ST);
+function main(DATA,ST){
+// Clés de stockage : v6 = état en clair (usage sans données personnelles), v6e = état chiffré, v5 = ancien format (migration).
+const KEY='benef2035-v6',KEYE='benef2035-v6e',KEY5='benef2035-v5';
+const fmt=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(n||0));
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.').replace(/\s/g,''));return isFinite(x)?x:0};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parseD=s=>{const [y,m,d]=String(s||todayStr()).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const RUB=[
+['achats','Achats','Fournitures, consommables','prorata'],
+['salaires','Salaires nets et charges sociales','Personnel salarié','mensuel'],
+['impots','Impôts et taxes',DATA?.notes?.impots||'CFE, taxes diverses','reste'],
+['loyers','Loyers et charges locatives','Local professionnel','mensuel'],
+['location','Location de matériel, leasing','','mensuel'],
+['entretien','Entretien, réparations, petit outillage','','prorata'],
+['interim','Personnel intérimaire','Remplaçants payés par agence','prorata'],
+['energie','Chauffage, eau, gaz, électricité','','prorata'],
+['honoraires','Honoraires non rétrocédés','Expert-comptable, AGA','terminé'],
+['assurances','Primes d’assurance','RCP, multirisque','terminé'],
+['vehicule','Frais de véhicule','Barème kilométrique ou frais réels','prorata'],
+['deplacements','Autres frais de déplacement','Train, hôtel, repas','prorata'],
+['urssaf','Cotisations sociales personnelles obligatoires','URSSAF, caisse de retraite','reste'],
+['madelin','Cotisations facultatives (Madelin)','Prévoyance, retraite','mensuel'],
+['reception','Frais de réception et représentation','','prorata'],
+['bureau','Fournitures de bureau, documentation, télécom','','prorata'],
+['cotpro','Cotisations professionnelles et syndicales','Ordre, syndicat','terminé'],
+['gestion','Autres frais de gestion','Logiciels, frais bancaires','mensuel'],
+['financiers','Frais financiers','Intérêts d’emprunt','mensuel']];
+const mk=D=>{const s={v:5,dataVer:D&&DATA?DATA.ver:0,fromOps:true,cat:{},extra:[],date:todayStr(),methode:'rythme',ecart:10,
+rec:{ytd:0,last3:0,n1tot:0,n1date:0,debours:0,gains:0},
+ch:RUB.map(([id,,,mode])=>({id,mode,ytd:0,val:0})),immo:[],csg:{montant:0,part:29.9},reint:0,deduc:0,
+s1:'non',s1r3:3,s1r2:2,s1g3:3050,madelin:'oui',veh:'reel',km:{cv:'3',elec:'non',ytd:'',an:''},ident:{nom:'',prof:'',siret:'',adr:''}};
+if(D){const{modes,...o}=JSON.parse(JSON.stringify(D));Object.assign(s,o);if(modes)s.ch.forEach(c=>{if(modes[c.id]){c.mode=modes[c.id][0];c.val=modes[c.id][1]}})}
+return s};
+// Chargement de l'état. Verrouillée, l'application n'affiche jamais un état contenant des données personnelles.
+const readJ=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let S=null;const L5=readJ(KEY5),L6=readJ(KEY);
+if(PLAIN){S=L6||(L5&&L5.v===5?L5:null)}
+else if(DATA){S=ST||(L5&&L5.v===5&&L5.dataVer?L5:null)||mk(DATA.defaults);
+ // Opérations importées ou saisies pendant que l'application était verrouillée : fusionnées après déverrouillage.
+ if(L6){S.extra=(S.extra||[]).concat(L6.extra||[]);S.manual=(S.manual||[]).concat(L6.manual||[])}}
+else{S=L6||(L5&&L5.v===5&&!L5.dataVer?L5:null)}
+if(S)S.v=5;
+if(!S||S.v!==5){S=mk(DATA?.defaults)}
+if(DATA&&S.dataVer===2&&DATA.ver>=3)S.dataVer=3;
+if(DATA&&S.dataVer===1&&DATA.ver>=2){const D2=JSON.parse(JSON.stringify(DATA.defaults));S.immo=D2.immo;S.ident=D2.ident;S.dataVer=DATA.ver}
+if(DATA&&S.dataVer!==DATA.ver){const keep={extra:S.extra||[],cat:S.cat||{}};S=mk(DATA.defaults);Object.assign(S,keep)}
+S.extra??=[];S.ident??={nom:'',prof:'',siret:'',adr:''};S.s1nc??=(DATA?.defaults?.s1nc??'');
+if(DATA&&S.extra.length){const k=o=>o[0]+'|'+Math.round(o[2]*100)+'|'+String(o[1]).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);const c=new Map();DATA.ops.forEach(o=>c.set(k(o),(c.get(k(o))||0)+1));S.extra=S.extra.filter(o=>{const n=c.get(k(o));if(n>0){c.set(k(o),n-1);return false}return true})}
+S.manual??=[];
+let OPS=[];const refreshOps=()=>{OPS=(DATA?DATA.ops:[]).concat(S.extra,S.manual)};
+// Enregistrement : chiffré avec la clé quand les données personnelles sont ouvertes, en clair sinon.
+let saveSeq=0;
+const save=()=>{if(KEYC&&DATA){const n=++saveSeq,iv=crypto.getRandomValues(new Uint8Array(12));
+ crypto.subtle.encrypt({name:'AES-GCM',iv},KEYC,new TextEncoder().encode(JSON.stringify(S))).then(ct=>{if(n!==saveSeq)return;
+ try{localStorage.setItem(KEYE,JSON.stringify({iv:ub64(iv),ct:ub64(ct)}));localStorage.removeItem(KEY5);localStorage.removeItem(KEY)}catch(e){}}).catch(()=>{});return}
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const set=(p,v)=>{const ks=p.split('.');let o=S;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks.at(-1)]=v};
+
+// Part de l'exercice écoulée à la date de situation : f (0 à 1) et mr (mois restants), base de toutes les projections.
+function timeInfo(){const d=parseD(S.date),y=d.getFullYear();const b=new Date(y,0,1),e=new Date(y+1,0,1);const days=Math.round((e-b)/864e5);const el=Math.round((d-b)/864e5)+1;const f=Math.min(1,Math.max(1/days,el/days));return{y,f,mr:12*(1-f)}}
+// Plan d'amortissement complet d'un bien : dotation de chaque année civile.
+// Linéaire : prorata au jour près la première année. Dégressif : taux linéaire × coefficient (1,25 jusqu'à 4 ans,
+// 1,75 pour 5 et 6 ans, 2,25 au-delà), prorata en mois la première année, puis passage au linéaire dès que l'annuité
+// linéaire sur les années restantes devient plus forte ; la durée se compte en années civiles, comme sur la 2035.
+function plan(it){const v=num(it.val),n=num(it.duree),out={};if(!v||n<=0||!it.date||it.mode==='N')return out;
+const d=parseD(it.date),y0=d.getFullYear();let vnc=v;
+if(it.mode==='D'){const t=(n<=4?1.25:n<=6?1.75:2.25)/n;
+ for(let y=y0;vnc>0.005&&y<y0+200;y++){const left=y0+n-y;let a=y===y0?v*t*(12-d.getMonth())/12:Math.max(vnc*t,left>0?vnc/left:vnc);
+  if(left<=1&&y>y0)a=vnc;a=Math.min(a,vnc);out[y]=a;vnc-=a}}
+else{const a=v/n;for(let y=y0;vnc>0.005&&y<y0+200;y++){let fr=1;if(y===y0){const e=new Date(y+1,0,1),b=new Date(y,0,1);fr=(e-d)/(e-b)}
+ const x=Math.min(a*fr,vnc);out[y]=x;vnc-=x}}
+return out}
+const has=x=>x!==''&&x!=null;
+// Situation d'un bien pour l'exercice Y. Les montants saisis pour cet exercice (it.par[Y]) priment sur le calcul.
+function sched(it,Y){const v=num(it.val);if(it.mode==='N')return{ant:0,dot:0,cum:0,vnc:v,auto:{ant:0,dot:0}};
+const P=plan(it);let ant=0;for(const y in P)if(+y<Y)ant+=P[y];const auto={ant,dot:P[Y]||0};
+const o=(it.par||{})[Y]||{},a=has(o.ant)?num(o.ant):ant;let dt=has(o.dot)?num(o.dot):auto.dot;dt=Math.max(0,Math.min(dt,v-a));
+return{ant:a,dot:dt,cum:a+dt,vnc:Math.max(0,v-a-dt),auto}}
+// Migration : les anciens champs « antérieurs » et « dotation imposée », saisis sans exercice, deviennent des saisies
+// de l'exercice de référence, et seulement s'ils diffèrent de plus de 2 € du calcul automatique.
+S.immo.forEach(it=>{if(!('ant' in it)&&!('dot' in it))return;const Y=DATA?.declYear||parseD(S.date).getFullYear(),P=plan(it);let a=0;for(const y in P)if(+y<Y)a+=P[y];
+const o={};if(has(it.ant)&&Math.abs(num(it.ant)-a)>2)o.ant=it.ant;if(has(it.dot)&&Math.abs(num(it.dot)-(P[Y]||0))>2)o.dot=it.dot;
+if(Object.keys(o).length){it.par??={};it.par[Y]=Object.assign(it.par[Y]||{},o)}delete it.ant;delete it.dot});
+function dot(it,Y){return sched(it,Y).dot}
+// Paramètres fiscaux datés : chaque entrée vaut à partir de l'année « from » jusqu'à la suivante.
+// Barème kilométrique BNC : [coef ≤ 5 000 km, coef 5 001-20 000 km, forfait 5 001-20 000 km, coef > 20 000 km] par puissance fiscale.
+const PARAMS=[{from:2023,bkRef:'arrêté du 27 mars 2023',bk:{3:[.529,.316,1065,.370],4:[.606,.340,1330,.407],5:[.636,.357,1395,.427],6:[.665,.374,1457,.447],7:[.697,.394,1515,.470]},elec:1.2}];
+const params=(y=timeInfo().y)=>PARAMS.filter(p=>p.from<=y).at(-1)||PARAMS[0];
+function bk(d,K=S.km){const P=params(),b=P.bk[K.cv]||P.bk[3];d=Math.max(0,d);const v=d<=5000?d*b[0]:d<=20000?d*b[1]+b[2]:d*b[3];return v*(K.elec==='oui'?P.elec:1)}
+// Projection d'une dépense au 31/12 selon son mode : prorata du temps, montant mensuel, reste connu ou terminé.
+// À la date de clôture (f = 1), plus rien ne reste à payer.
+function projCh(c,t){const y=num(c.ytd),v=num(c.val);if(t.f>=1)return y;if(c.mode==='prorata')return y/t.f;if(c.mode==='mensuel')return y+v*t.mr;if(c.mode==='reste')return y+v;return y}
+
+// Moteur de calcul : recettes, dépenses, amortissements et retraitements, à date et projetés au 31/12.
+// Méthodes de projection des recettes : saisonnalité N-1, rythme des 3 derniers mois ou prorata du temps.
+// Secteur 1 : 3 % des honoraires conventionnés (hors non conventionnés), 2 % des recettes totales, abattement groupe III.
+function calc(){const t=timeInfo(),R=S.rec,ytd=num(R.ytd);let hon;
+if(S.methode==='prorata')hon=ytd/t.f;
+else if(S.methode==='rythme')hon=ytd+num(R.last3)/3*t.mr;
+else{const a=num(R.n1date),b=num(R.n1tot);hon=a>0&&b>0?ytd*b/a:ytd/t.f}
+hon=Math.max(hon,ytd);
+const restR=hon-ytd,deb=num(R.debours),gai=num(R.gains);
+const gaiP=S.methode==='rythme'&&S.rec.gl3!=null?gai+num(S.rec.gl3)/3*t.mr:gai/t.f;
+const recY=ytd-deb+gai,recP=hon-deb/t.f+gaiP;
+const kmP=num(S.km.an)>0?num(S.km.an):num(S.km.ytd)/t.f,kmY=num(S.km.ytd)>0?num(S.km.ytd):kmP*t.f;
+let vehR={y:0,p:0},madR={y:0,p:0};
+const ch=S.ch.map(c=>{let y=num(c.ytd),p=projCh(c,t);
+if(c.id==='vehicule'){vehR={y,p};if(S.veh==='bareme'){y=bk(kmY);p=bk(kmP)}}
+if(c.id==='madelin'){madR={y,p};if(S.madelin==='non'){y=0;p=0}}
+return{c,y,p}});
+const chY=ch.reduce((s,x)=>s+x.y,0),chP=ch.reduce((s,x)=>s+x.p,0);
+const am=S.immo.map(i=>dot(i,t.y)),amP=am.reduce((s,x)=>s+x,0),amY=amP*t.f;
+const u=ch.find(x=>x.c.id==='urssaf');const ru=u&&u.y>0?u.p/u.y:1/t.f;
+const csgY=num(S.csg.montant)*num(S.csg.part)/100,csgP=csgY*ru,csgTY=num(S.csg.montant),csgTP=csgTY*ru;
+const ri=num(S.reint),de=num(S.deduc);
+const s1=S.s1==='oui',nc=num(S.s1nc);const s1Y=s1?{r3:Math.max(0,ytd-nc*t.f)*num(S.s1r3)/100,r2:(ytd+gai)*num(S.s1r2)/100,g3:num(S.s1g3)*t.f}:{r3:0,r2:0,g3:0};
+const s1P=s1?{r3:Math.max(0,hon-nc)*num(S.s1r3)/100,r2:(hon+gaiP)*num(S.s1r2)/100,g3:num(S.s1g3)}:{r3:0,r2:0,g3:0};
+const s1y=s1Y.r3+s1Y.r2+s1Y.g3,s1p=s1P.r3+s1P.r2+s1P.g3;
+const benY=recY-chY-amY+csgY+(ri-de)*t.f-s1y;
+const benP=recP-chP-amP+csgP+ri-de-s1p;
+const k=num(S.ecart)/100;
+return{csgTY,csgTP,gaiP,s1Y,s1P,s1y,s1p,kmY,kmP,vehR,madR,t,ytd,hon,restR,deb,debP:deb/t.f,gai,recY,recP,ch,chY,chP,am,amP,amY,csgY,csgP,ri,de,benY,benP,pru:benP-k*restR,opt:benP+k*restR}}
+
+const $=id=>document.getElementById(id);
+const REF=DATA?.ref||{},R25=DATA?.ref2025||{},RY=DATA?.refYear||'N-1';
+const NT=DATA?.notes||{};$('immonote').textContent=NT.immo||'';$('csgnote').textContent=NT.csg||'';$('s1note').textContent=NT.s1||'';$('synnote').textContent=NT.syn||'';$('refh').textContent='Réel '+RY;$('mlab').textContent='Bénéfice '+RY;
+const CATS=[['hon','Honoraires et recettes'],['retro','Rétrocessions et trop-perçus'],['gains','Gains divers'],...RUB.map(r=>[r[0],r[1]]),['perso','Exclu : personnel'],['verif','Exclu : à vérifier']];
+const CL=Object.fromEntries(CATS);
+const okey=i=>OPS[i][0]+'|'+OPS[i][1]+'|'+OPS[i][2];
+const catOf=i=>(S.cat&&S.cat[okey(i)])||OPS[i][3];
+const r2=x=>Math.round(x*100)/100;
+// Agrège les opérations classées de l'exercice (jusqu'à la date de situation) dans les montants « à date ».
+function applyOps(){if(!S.fromOps)return;const sit=parseD(S.date),lim=new Date(sit);lim.setMonth(lim.getMonth()-3);
+let hon=0,l3=0,gl3=0,ret=0,gai=0;const ch={};
+OPS.forEach((o,i)=>{const d=parseD(o[0]);if(d>sit||d.getFullYear()!==sit.getFullYear())return;const c=catOf(i),a=o[2];
+if(c==='hon'){hon+=a;if(d>lim)l3+=a}else if(c==='retro')ret-=a;else if(c==='gains'){gai+=a;if(d>lim)gl3+=a}else if(c!=='perso'&&c!=='verif')ch[c]=(ch[c]||0)-a});
+S.rec.ytd=r2(hon);S.rec.last3=r2(l3);S.rec.debours=r2(ret);S.rec.gains=r2(gai);S.rec.gl3=r2(gl3);S.ch.forEach(c=>c.ytd=r2(ch[c.id]||0))}
+function renderSum(){const tot={},Y=String(timeInfo().y);OPS.forEach((o,i)=>{if(!o[0].startsWith(Y))return;const c=catOf(i);tot[c]=(tot[c]||0)+o[2]});
+const grp=[['Entrées retenues',['hon','gains'],'in'],['Sorties professionnelles',['retro',...RUB.map(r=>r[0])],'out'],['Exclu du calcul',['perso','verif'],'ex']];
+const max=Math.max(1,...Object.values(tot).map(Math.abs));
+$('catsum').innerHTML=grp.map(([t,ids,cl])=>{const rows=ids.filter(id=>tot[id]).map(id=>`<div class="cs ${cl}"><span>${esc(CL[id])}</span><div class="tr"><i style="width:${Math.abs(tot[id])/max*100}%"></i></div><span class="v">${fmt(tot[id])}</span></div>`).join('');return rows?`<div class="cs"><h3>${t}</h3></div>`+rows:''}).join('')}
+function renderOps(){const fc=$('fcat').value,q=$('fq').value.trim().toLowerCase(),fy=$('fyear').value,Y=fy==='ex'?String(timeInfo().y):fy;let n=0,sum=0;
+const ys=[...new Set(OPS.map(o=>o[0].slice(0,4)))].sort();$('fyear').innerHTML=`<option value="ex">Exercice en cours (${timeInfo().y})</option><option value="">Toutes les années</option>`+ys.map(y=>`<option value="${y}">${y}</option>`).join('');$('fyear').value=fy||'';if(!$('fyear').value)$('fyear').value=fy;
+// La liste déroulante n'est créée qu'au clic sur la catégorie, et l'affichage est paginé : la page reste fluide avec des milliers d'opérations.
+const rows=OPS.map((o,i)=>{const c=catOf(i);if(Y&&!o[0].startsWith(Y))return'';if(fc&&c!==fc)return'';if(q&&!o[1].toLowerCase().includes(q))return'';n++;sum+=o[2];if(n>opsLimit)return'';
+return `<tr class="${c==='perso'||c==='verif'?'ex':''}"><td>${esc(parseD(o[0]).toLocaleDateString('fr-FR'))}</td><td>${esc(o[1])}${o[4]==='m'?' <span class="mtag">saisie manuelle</span>':''}</td><td class="${o[2]<0?'neg':''}">${esc(o[2].toLocaleString('fr-FR',{minimumFractionDigits:2}))}</td><td><button type="button" class="catb" data-opb="${i}" aria-label="Catégorie : ${esc(CL[c]||c)}, modifier">${esc(CL[c]||c)}</button></td></tr>`}).join('');
+$("optab").tBodies[0].innerHTML=(rows||'<tr><td colspan="4">Aucune opération ne correspond.</td></tr>')+(n>opsLimit?`<tr><td colspan="4"><button type="button" class="btn" id="opsMore">Afficher les ${Math.min(500,n-opsLimit)} suivantes (${n-opsLimit} restantes)</button></td></tr>`:'');
+$('opcount').textContent=`${n} opération${n>1?'s':''} affichée${n>1?'s':''}, solde ${fmt(sum)}`}
+$('fcat').innerHTML='<option value="">Toutes les catégories</option>'+CATS.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+let opsLimit=300,qTimer=0;const opsReset=()=>{opsLimit=300;renderOps()};
+$('fcat').addEventListener('change',opsReset);$('fq').addEventListener('input',()=>{clearTimeout(qTimer);qTimer=setTimeout(opsReset,200)});
+$('optab').addEventListener('click',e=>{if(e.target.id==='opsMore'){opsLimit+=500;renderOps();return}
+const b=e.target.closest('[data-opb]');if(!b)return;const i=+b.dataset.opb,c=catOf(i);
+b.outerHTML=`<select data-op="${i}" aria-label="Catégorie">${CATS.map(([v,l])=>`<option value="${v}"${v===c?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const sel=$('optab').querySelector(`select[data-op="${i}"]`);sel&&sel.focus()});
+function renderForms(){
+document.querySelectorAll('[data-k]').forEach(el=>{if(el!==document.activeElement)el.value=get(el.dataset.k)??''});
+$('charges').innerHTML='<div class="row hd"><span>Rubrique 2035-A</span><span>Payé à date</span><span>Projection</span><span>Valeur</span><span>Projeté</span><span></span></div>'+
+S.ch.map((c,i)=>{const r=RUB.find(x=>x[0]===c.id)||[c.id,c.id,''];const ov=c.id==='vehicule'&&S.veh==='bareme'?'Remplacé par le barème kilométrique (section Options)':c.id==='madelin'&&S.madelin==='non'?'Contrat hors Madelin : non déduit (section Options)':'';const sm=ov||r[2];return `<div class="row"><div class="nm">${esc(r[1])}${sm?`<small${ov?' style="color:var(--pink)"':''}>${esc(sm)}</small>`:''}</div>
+<label><span class="ml">Payé à date</span><input type="number" inputmode="decimal" aria-label="${esc(r[1])}, payé à date" data-c="${i}" data-f="ytd" value="${esc(c.ytd)}"></label>
+<label><span class="ml">Projection</span><select aria-label="${esc(r[1])}, mode de projection" data-c="${i}" data-f="mode">${[['prorata','Prorata'],['mensuel','Mensuel ×'],['reste','Reste connu'],['terminé','Terminé']].map(([v,l])=>`<option value="${v}"${c.mode===v?' selected':''}>${l}</option>`).join('')}</select></label>
+<label><span class="ml" id="vl${i}">Valeur</span><input type="number" inputmode="decimal" aria-label="${esc(r[1])}, montant de projection" data-c="${i}" data-f="val" value="${esc(c.val)}"${c.mode==='prorata'||c.mode==='terminé'?' disabled':''}></label>
+<div class="pj"><span class="ml">Projeté</span><span id="cp${i}"></span></div><span></span></div>`}).join('');
+renderImmo();renderMeth();renderOpts()}
+function renderImmo(){
+const Y=timeInfo().y,sc=m=>sched(m,Y);
+$('immos').innerHTML='<div class="row hd"><span>Immobilisation</span><span>Valeur TTC</span><span>Mise en service</span><span>Mode</span><span>Durée (ans)</span><span>Antérieurs '+Y+'</span><span>Imposée '+Y+'</span><span>Dotation</span><span></span></div>'+
+(S.immo.length?S.immo.map((m,i)=>`<div class="row"><label class="nm"><span class="ml">Libellé</span><input type="text" aria-label="Libellé" data-i="${i}" data-f="lib" value="${esc(m.lib)}"></label>
+<label><span class="ml">Valeur</span><input type="number" inputmode="decimal" aria-label="Valeur" data-i="${i}" data-f="val" value="${esc(m.val)}"></label>
+<label><span class="ml">Mise en service</span><input type="date" aria-label="Date de mise en service" data-i="${i}" data-f="date" value="${esc(m.date)}"></label>
+<label><span class="ml">Mode</span><select aria-label="Mode d’amortissement" data-i="${i}" data-f="mode">${[['L','Linéaire'],['D','Dégressif'],['N','Non amortissable']].map(([v,l])=>`<option value="${v}"${(m.mode||'L')===v?' selected':''}>${l}</option>`).join('')}</select></label>
+<label><span class="ml">Durée (ans)</span><input type="number" inputmode="decimal" min="1" aria-label="Durée en années" data-i="${i}" data-f="duree" value="${esc(m.duree)}"></label>
+<label><span class="ml">Amort. antérieurs (${Y})</span><input type="number" inputmode="decimal" aria-label="Amortissements antérieurs, exercice ${Y}" placeholder="${Math.round(sc(m).auto.ant)}" data-i="${i}" data-f="ant" value="${esc(m.par?.[Y]?.ant??'')}"></label>
+<label><span class="ml">Dotation imposée (${Y})</span><input type="number" inputmode="decimal" aria-label="Dotation imposée, exercice ${Y}" placeholder="${Math.round(sc(m).auto.dot)}" data-i="${i}" data-f="dot" value="${esc(m.par?.[Y]?.dot??'')}"></label>
+<div class="pj"><span class="ml">Dotation de l’année</span><span id="ap${i}"></span></div>
+<button class="x" type="button" data-del="${i}" aria-label="Supprimer ${esc(m.lib)}">×</button></div>`).join(''):'<p class="hint">Aucune immobilisation. Ajoutez le matériel de plus de 500 € HT acquis pour l’activité.</p>')}
+const MH={saison:'Recettes à date × (recettes N-1 année complète ÷ recettes N-1 à la même date). Idéal si votre activité a une saisonnalité stable.',rythme:'Recettes à date + moyenne mensuelle des 3 derniers mois × mois restants. Utile si l’activité a changé récemment.',prorata:'Recettes à date ÷ part de l’année écoulée. Simple, adapté à une activité très régulière.'};
+function fillKm(){document.querySelectorAll('[data-kd]').forEach(el=>{if(el!==document.activeElement)el.value=S.km[el.dataset.kd]??''});kmPreview()}
+function renderOpts(){fillKm();document.querySelectorAll('[data-opt]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.opt]===b.dataset.v)));$('bkf').hidden=S.veh!=='bareme'}
+function renderMeth(){document.querySelectorAll('#methode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.methode));$('mhint').textContent=MH[S.methode]}
+
+// Calcul mis en cache pendant une mise à jour : livre, registre et déclaration réutilisent le même résultat.
+let CALC=null;const calcC=()=>CALC||calc();
+function update(){const r=CALC=calc(),t=r.t;
+$('madinfo').textContent=S.madelin==='oui'?`Cotisations facultatives déduites : ${fmt(r.madR.p)} projetés sur l’année. La déduction Madelin est plafonnée ; ce plafond n’est pas encore calculé ici.`:`Cotisations hors Madelin non déduites : ${fmt(r.madR.p)} projetés sur l’année ne réduisent pas le bénéfice.`;
+$('vehinfo').textContent=S.veh==='reel'?`Frais de véhicule réels issus des relevés : ${fmt(r.vehR.p)} projetés sur l’année.`:`Barème : ${Math.round(r.kmP).toLocaleString('fr-FR')} km projetés → ${fmt(bk(r.kmP))} déduits. Les frais réels de véhicule des relevés (${fmt(r.vehR.p)} projetés : assurance, recharge, abonnement…) sont couverts par le barème et ne sont plus déduits. Péages, stationnement et intérêts d’emprunt restent déductibles en plus : classez-les en « Autres frais de déplacement ». Barème de l’${params().bkRef} (paramètre daté du code, à mettre à jour à chaque nouveau barème) ; l’option se prend pour l’année entière.`;
+$('res').textContent=fmt(r.benP);$('pru').textContent=fmt(r.pru);$('opt').textContent=fmt(r.opt);
+$('bytd').textContent=fmt(r.benY);$('marge').textContent=R25.ben?fmt(R25.ben)+' ('+(r.benP>=R25.ben?'+':'−')+Math.abs(Math.round((r.benP/R25.ben-1)*100))+' %)':'—';
+$('note').textContent=(DATA?NT.hero||'':ENC?'Données personnelles chiffrées : saisissez le mot de passe ci-dessus, ou importez vos relevés dans l’onglet Opérations.':'Aucune donnée chargée : importez vos relevés bancaires dans l’onglet Opérations. Vos saisies restent dans ce navigateur.')+(S.extra.length?` ${S.extra.length} opération${S.extra.length>1?'s':''} importée${S.extra.length>1?'s':''} dans ce navigateur.`:'')+(SHARED&&!DATA?' Attention : sur une adresse en github.io, le stockage du navigateur est partagé avec les autres sites du même compte. Pour des données réelles, préférez l’adresse Vercel de l’application ou un domaine dédié.':'');
+$('ecoule').textContent=Math.round(t.f*100)+' %';$('progbar').style.width=(t.f*100)+'%';
+$('sub').textContent=`Estimation au 31 décembre ${t.y}, en comptabilité de trésorerie — situation au ${parseD(S.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}`;
+r.ch.forEach((x,i)=>{const e=$('cp'+i);if(e)e.textContent=fmt(x.p);const l=$('vl'+i);if(l)l.textContent=x.c.mode==='mensuel'?'Par mois restant':x.c.mode==='reste'?'Reste à payer':'Valeur'});
+r.am.forEach((a,i)=>{const e=$('ap'+i);if(e)e.textContent=fmt(a)});
+const retr=r.csgP+r.ri-r.de-r.s1p;
+const steps=[['Recettes nettes',r.recP,'pos'],['Dépenses',-r.chP,'neg'],['Amortissements',-r.amP,'neg'],['Retraitements',retr,retr>=0?'pos':'neg']];
+const max=Math.max(r.recP,r.recP+Math.max(0,retr),1);let run=0;
+$('casc').innerHTML=steps.map(([l,v,c])=>{const a=run,b=run+v;run=b;const lo=Math.max(0,Math.min(a,b)),hi=Math.max(a,b);return `<div class="cr"><span class="t">${l}</span><div class="track"><i class="bar ${c}" style="left:${lo/max*100}%;width:${Math.max(.4,(hi-lo)/max*100)}%"></i></div><span class="v">${v<0?'−':''}${fmt(Math.abs(v))}</span></div>`}).join('')+
+`<div class="cr tot"><span class="t">Bénéfice</span><div class="track"><i class="bar res" style="left:0;width:${Math.max(0,r.benP)/max*100}%"></i></div><span class="v">${fmt(r.benP)}</span></div>`;
+const L=[['Honoraires encaissés',r.ytd,r.hon,'sub',R25.hon],['Débours et rétrocessions',-r.deb,-r.debP,'sub',R25.retro],['Gains divers',r.gai,r.gaiP,'sub',R25.gains],['Total recettes nettes',r.recY,r.recP,'sum',R25.recnet],
+...r.ch.filter(x=>x.y||x.p||REF[x.c.id]).map(x=>[(RUB.find(z=>z[0]===x.c.id)||[,x.c.id])[1]+(x.c.id==='vehicule'&&S.veh==='bareme'?' (barème kilométrique)':''),-x.y,-x.p,'sub',REF[x.c.id]?-REF[x.c.id]:0]),['Total dépenses',-r.chY,-r.chP,'sum',R25.dep],
+['Dotations aux amortissements',-r.amY,-r.amP,'sum',R25.amort],['Réintégration CSG/CRDS non déductible',r.csgY,r.csgP,'sub',0],['Autres réintégrations',r.ri*t.f,r.ri,'sub',R25.reint],['Déductions diverses',-r.de*t.f,-r.de,'sub',0],
+...(S.s1==='oui'?[['Secteur 1 : déduction de '+S.s1r3+' % des honoraires conventionnés',-r.s1Y.r3,-r.s1P.r3,'sub',R25.s1r3],['Secteur 1 : déduction de '+S.s1r2+' % des recettes (frais)',-r.s1Y.r2,-r.s1P.r2,'sub',R25.s1r2],['Secteur 1 : abattement groupe III',-r.s1Y.g3,-r.s1P.g3,'sub',R25.s1g3]]:[]),
+['Bénéfice',r.benY,r.benP,'final',R25.ben]];
+$('tab').tBodies[0].innerHTML=L.map(([l,a,b,c,z])=>`<tr class="${c==='sub'?'':c}"><td class="${c==='sub'?'sub':''}">${esc(l)}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td class="ref">${z?fmt(z):'—'}</td></tr>`).join('');
+window._sum='Rubrique\tÀ date\tProjeté 31/12\tRéel '+RY+'\n'+L.map(([l,a,b,c,z])=>`${l}\t${fmt(a)}\t${fmt(b)}\t${z?fmt(z):''}`).join('\n')+`\n\nScénario prudent\t\t${fmt(r.pru)}\nScénario optimiste\t\t${fmt(r.opt)}`;
+badge();renderDocs();renderDecl();CALC=null;save()}
+
+const kmDraft=()=>{const d={...S.km};document.querySelectorAll('[data-kd]').forEach(el=>d[el.dataset.kd]=el.value);return d};
+const kmKm=K=>{const t=timeInfo();return num(K.an)>0?num(K.an):num(K.ytd)/t.f};
+function kmPreview(msg){const d=kmDraft(),same=['cv','elec','ytd','an'].every(k=>String(d[k]??'')===String(S.km[k]??''));const p=$('kmPend');
+if(msg){p.className='done';p.textContent=msg;return}
+if(same){p.className='';p.textContent='';return}
+p.className='pend';p.textContent=`Nouveau barème : ${Math.round(kmKm(d)).toLocaleString('fr-FR')} km → ${fmt(bk(kmKm(d),d))} (actuellement ${fmt(bk(kmKm(S.km)))}). Cliquez sur Appliquer pour l’intégrer à la synthèse.`}
+function applyKm(){S.km=kmDraft();update();renderForms();kmPreview(`Appliqué : ${Math.round(kmKm(S.km)).toLocaleString('fr-FR')} km → ${fmt(bk(kmKm(S.km)))} déduits dans la synthèse.`)}
+$('bKm').addEventListener('click',applyKm);
+document.querySelectorAll('[data-kd]').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyKm()}}));
+document.addEventListener('input',e=>{const el=e.target;
+if(el.dataset.kd!=null){kmPreview();return}
+if(el.dataset.op!=null){S.cat=S.cat||{};S.cat[okey(+el.dataset.op)]=el.value;el.closest('tr').className=el.value==='perso'||el.value==='verif'?'ex':'';applyOps();renderForms();renderSum();update();return}
+if(el.dataset.k){set(el.dataset.k,el.value);if(el.dataset.k==='date'&&S.fromOps){applyOps();renderForms()}update();return}
+if(el.dataset.c!=null){const c=S.ch[+el.dataset.c];c[el.dataset.f]=el.value;if(el.dataset.f==='mode'){const v=el.closest('.row').querySelector('[data-f=val]');v.disabled=el.value==='prorata'||el.value==='terminé'}update();return}
+if(el.dataset.i!=null){const it=S.immo[+el.dataset.i],f=el.dataset.f;
+// Antérieurs et dotation imposée sont propres à l'exercice affiché.
+if(f==='ant'||f==='dot'){const Y=timeInfo().y;it.par??={};(it.par[Y]??={})[f]=el.value}else it[f]=el.value;update();if(f==='mode')renderImmo()}});
+document.addEventListener('change',e=>{if(e.target.dataset.f==='mode'&&!e.target._x)e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+document.querySelectorAll('[data-opt]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.opt]=b.dataset.v;renderForms();update()}));
+$('methode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.methode=b.dataset.m;renderMeth();update()});
+$('immos').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.immo.splice(+b.dataset.del,1);renderImmo();update()});
+$('addImmo').addEventListener('click',()=>{S.immo.push({lib:'Nouvelle immobilisation',val:0,date:S.date,duree:5});renderImmo();update();const ins=$('immos').querySelectorAll('input[data-f=lib]');ins[ins.length-1]?.select()});
+let prev=null,tt=null;
+function reset(sample,msg){prev=JSON.stringify(S);const ex=S.extra;S=mk(sample?DATA?.defaults:null);if(sample)S.extra=ex;else S.fromOps=false;refreshOps();applyOps();renderForms();renderSum();renderOps();update();$('toast').innerHTML=`${msg} <button type="button" id="undo">Annuler</button>`;clearTimeout(tt);tt=setTimeout(()=>{$('toast').textContent=''},8000)}
+$('bSample').addEventListener('click',()=>reset(true,'Réglages et classement d’origine rétablis.'));
+$('bClear').addEventListener('click',()=>reset(false,'Saisies remises à zéro.'));
+$('toast').addEventListener('click',e=>{if(e.target.id!=='undo'||!prev)return;S=JSON.parse(prev);prev=null;refreshOps();renderForms();renderSum();renderOps();update();$('toast').textContent='Modification annulée.'});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window._sum);$('ctoast').textContent='Synthèse copiée.'}catch(e){$('ctoast').textContent='Copie refusée par le navigateur : sélectionnez le tableau à la main.'}});
+// ---- documents comptables ----
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const nf2=x=>(Math.round(x*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fdate=d=>d?parseD(d).toLocaleDateString('fr-FR'):'';
+const csvn=x=>x===''||x==null?'':(Math.round(x*100)/100).toFixed(2).replace('.',',');
+// Une cellule commençant par = + - @ serait exécutée comme formule par Excel (injection CSV, OWASP) : on la préfixe d'une apostrophe.
+const csvs=x=>{x=String(x??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+function mode(l){l=l.toUpperCase();
+if(/^REMCB|PAIEMENT CB|\bCB\b/.test(l))return'Carte bancaire';if(/REM CHQ|CHEQUE|\bCHQ\b/.test(l))return'Chèque';
+if(/^VRST|ESPECES|VERSEMENT ESP/.test(l))return'Espèces';if(/^PRLV|^PREL/.test(l))return'Prélèvement';if(/^VIR/.test(l))return'Virement';
+if(/COMCB|FORFAIT COM|FACT SGT|INTERETS|FRAIS|COMM INTERV/.test(l))return'Débit bancaire';return'Autre'}
+const RL={hon:'Recettes : honoraires',gains:'Recettes : gains divers',retro:'Honoraires rétrocédés',perso:'Hors activité : personnel',verif:'Hors activité : à vérifier'};
+const rubL=c=>RL[c]||CL[c]||c;
+const identH=()=>{const I=S.ident||{};return[I.nom,I.prof,I.siret?'SIRET '+I.siret:'',I.adr].filter(Boolean)};
+
+// Livre-journal : toutes les opérations de l'exercice, dans l'ordre chronologique ; « hors activité » pour mémoire.
+function livreData(){const Y=timeInfo().y;const rows=[];
+OPS.map((o,i)=>({o,c:catOf(i)})).filter(x=>x.o[0].startsWith(Y+'-')).sort((a,b)=>a.o[0]<b.o[0]?-1:a.o[0]>b.o[0]?1:0).forEach((x,k)=>{const[d,l,a]=x.o,c=x.c;
+const rec=c==='hon'||c==='gains'?a:0,dep=c!=='hon'&&c!=='gains'&&c!=='perso'&&c!=='verif'?-a:0,hors=c==='perso'||c==='verif'?a:0;
+rows.push({n:k+1,d,l,m:x.o[4]==='m'?(c==='hon'||c==='gains'?'Espèces':'Hors compte bancaire'):mode(l),c,r:rubL(c),rec,dep,hors})});
+const T={rec:0,dep:0,hors:0},by={};rows.forEach(r=>{T.rec+=r.rec;T.dep+=r.dep;T.hors+=r.hors;if(r.rec||r.dep){by[r.c]=(by[r.c]||0)+(r.rec||-r.dep)}});
+return{Y,rows,T,by,first:rows[0]?.d,last:rows.at(-1)?.d}}
+
+function regData(){const Y=timeInfo().y;const rows=S.immo.map(it=>{const s=sched(it,Y),m=it.mode||'L',n=num(it.duree);
+const taux=m==='N'||!n?'':m==='D'?Math.round(100/n*(n<=4?1.25:n<=6?1.75:2.25)*100)/100:Math.round(10000/n)/100;
+return{l:it.lib,d:it.date,v:num(it.val),m:m==='N'?'Non amortissable':m==='D'?'Dégressif':'Linéaire',n:m==='N'?'':n,taux,...s}});
+const T=rows.reduce((t,r)=>({v:t.v+r.v,ant:t.ant+r.ant,dot:t.dot+r.dot,cum:t.cum+r.cum,vnc:t.vnc+r.vnc}),{v:0,ant:0,dot:0,cum:0,vnc:0});return{Y,rows,T}}
+
+function head(title,sub){const I=identH();return `<div class="dhead"><h3>${esc(title)}</h3><p>${esc(sub)}</p>${I.length?`<p class="who">${I.map(esc).join(' · ')}</p>`:'<p class="who warn">Renseignez votre identité ci-dessus pour l’en-tête du document.</p>'}<p class="gen">Établi le ${new Date().toLocaleDateString('fr-FR')} · comptabilité recettes-dépenses (encaissements et décaissements)</p></div>`}
+
+function renderLivre(){const L=livreData();
+const sub=L.rows.length?`Exercice ${L.Y} · opérations du ${fdate(L.first)} au ${fdate(L.last)} · ${L.rows.length} écritures`:`Exercice ${L.Y} · aucune opération`;
+const recap=Object.entries(L.by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr><td>${esc(rubL(c))}</td><td>${nf2(v)}</td></tr>`).join('');
+const veh=S.veh==='bareme'?`<p class="dnote">Frais de véhicule : option pour le barème kilométrique. Les dépenses réelles de véhicule figurent au livre mais sont remplacées, dans la 2035, par l’évaluation forfaitaire (${fmt(bk(calcC().kmP))}).</p>`:'';
+$('docLivre').innerHTML=head('Livre-journal des recettes et des dépenses',sub)+
+`<div class="scroll"><table class="dt"><thead><tr><th>N°</th><th>Date</th><th>Libellé</th><th>Mode de règlement</th><th>Imputation</th><th>Recettes</th><th>Dépenses</th><th>Hors activité</th></tr></thead><tbody>${
+L.rows.map(r=>`<tr class="${r.c==='verif'?'vf':''}"><td>${r.n}</td><td>${fdate(r.d)}</td><td class="lb">${esc(r.l)}</td><td>${r.m}</td><td class="lb">${esc(r.r)}</td><td>${r.rec?nf2(r.rec):''}</td><td>${r.dep?nf2(r.dep):''}</td><td>${r.hors?nf2(r.hors):''}</td></tr>`).join('')
+}</tbody><tfoot><tr><td colspan="5">Totaux</td><td>${nf2(L.T.rec)}</td><td>${nf2(L.T.dep)}</td><td>${nf2(L.T.hors)}</td></tr><tr><td colspan="5">Solde professionnel (recettes − dépenses)</td><td colspan="2">${nf2(L.T.rec-L.T.dep)}</td><td></td></tr></tfoot></table></div>
+<h4>Récapitulatif par imputation</h4><div class="scroll"><table class="dt rc"><thead><tr><th>Imputation</th><th>Montant net</th></tr></thead><tbody>${recap}</tbody></table></div>${veh}
+<p class="dnote">Montants en euros, taxe incluse (activité non assujettie à la TVA). Les lignes « hors activité » (apports, prélèvements personnels, opérations à vérifier) sont portées pour mémoire et n’entrent pas dans le résultat.</p>`}
+
+function renderReg(){const R=regData();
+$('docReg').innerHTML=head('Registre des immobilisations et des amortissements',`Exercice ${R.Y} · situation au 31/12/${R.Y} · ${R.rows.length} éléments`)+
+`<div class="scroll"><table class="dt"><thead><tr><th>Désignation</th><th>Mise en service</th><th>Valeur d’origine</th><th>Mode</th><th>Durée (ans)</th><th>Taux</th><th>Amort. antérieurs</th><th>Dotation ${R.Y}</th><th>Cumul au 31/12</th><th>Valeur nette</th></tr></thead><tbody>${
+R.rows.map(r=>`<tr><td class="lb">${esc(r.l)}</td><td>${fdate(r.d)}</td><td>${nf2(r.v)}</td><td>${r.m}</td><td>${r.n}</td><td>${r.taux===''?'':String(r.taux).replace('.',',')+' %'}</td><td>${nf2(r.ant)}</td><td>${nf2(r.dot)}</td><td>${nf2(r.cum)}</td><td>${nf2(r.vnc)}</td></tr>`).join('')
+}</tbody><tfoot><tr><td colspan="2">Totaux</td><td>${nf2(R.T.v)}</td><td colspan="3"></td><td>${nf2(R.T.ant)}</td><td>${nf2(R.T.dot)}</td><td>${nf2(R.T.cum)}</td><td>${nf2(R.T.vnc)}</td></tr></tfoot></table></div>
+<p class="dnote">Dotation de l’exercice à reporter ligne CH de l’annexe 2035-B : ${nf2(R.T.dot)} €. Les biens totalement amortis restent inscrits au registre tant qu’ils sont dans le patrimoine professionnel.</p>`}
+
+function livreTSV(sep){const L=livreData(),f=sep===';'?csvs:x=>String(x??'').replace(/\t/g,' ');const n=sep===';'?csvn:x=>x===''||x==null?'':nf2(x);
+return[['N°','Date','Libellé','Mode de règlement','Imputation','Recettes','Dépenses','Hors activité'].join(sep),
+...L.rows.map(r=>[r.n,fdate(r.d),f(r.l),r.m,f(r.r),r.rec?n(r.rec):'',r.dep?n(r.dep):'',r.hors?n(r.hors):''].join(sep)),
+['','','Totaux','','',n(L.T.rec),n(L.T.dep),n(L.T.hors)].join(sep)].join('\r\n')}
+function regTSV(sep){const R=regData(),f=sep===';'?csvs:x=>String(x??''),n=sep===';'?csvn:x=>x===''||x==null?'':nf2(x);
+return[['Désignation','Mise en service','Valeur d\'origine','Mode','Durée (ans)','Taux (%)','Amortissements antérieurs','Dotation '+R.Y,'Cumul au 31/12','Valeur nette'].join(sep),
+...R.rows.map(r=>[f(r.l),fdate(r.d),n(r.v),r.m,r.n,r.taux===''?'':String(r.taux).replace('.',','),n(r.ant),n(r.dot),n(r.cum),n(r.vnc)].join(sep)),
+['Totaux','',n(R.T.v),'','','',n(R.T.ant),n(R.T.dot),n(R.T.cum),n(R.T.vnc)].join(sep)].join('\r\n')}
+
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+let docSel='livre';
+function renderDocs(){if($('vDocs').hidden)return;renderLivre();renderReg();showDoc(docSel)}
+function showDoc(w){docSel=w;$('docLivre').hidden=w!=='livre';$('docReg').hidden=w!=='reg';document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===w))}
+if(framed){document.querySelectorAll('[data-dl],[data-print]').forEach(b=>b.hidden=true);$('docenv').textContent='Dans Claude, le téléchargement et l’impression sont bloqués : utilisez « Copier » puis collez dans Excel, ou ouvrez la version en ligne (Vercel ou GitHub Pages) pour télécharger le CSV ou imprimer en PDF.'}
+$('vDocs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.show||b.dataset.dl||b.dataset.print||b.dataset.copy;if(!w)return;
+const Y=timeInfo().y;renderLivre();renderReg();
+if(b.dataset.show)showDoc(w);
+if(b.dataset.dl)dl(w==='livre'?`livre-recettes-depenses-${Y}.csv`:`registre-immobilisations-${Y}.csv`,w==='livre'?livreTSV(';'):regTSV(';'));
+if(b.dataset.print){showDoc(w);document.body.dataset.print=w;setTimeout(()=>{try{window.print()}catch(_){}},50)}
+if(b.dataset.copy){try{await navigator.clipboard.writeText(w==='livre'?livreTSV('\t'):regTSV('\t'));$('docmsg').textContent='Copié : collez dans Excel ou Numbers.'}catch(_){$('docmsg').textContent='Copie refusée par le navigateur.'}}});
+window.addEventListener('afterprint',()=>{delete document.body.dataset.print});
+
+// ---- déclaration 2035 : montants par case ----
+const D25=DATA?.decl2025||{};
+const DN=k=>timeInfo().y===DATA?.declYear?(DATA.declNotes?.[k]||''):'';
+// Montants par case de la 2035 (méthode retenue par l'expert-comptable en 2025) :
+// la CSG/CRDS déductible va en BV, hors des cotisations obligatoires (BT) ; la part non déductible n'est pas déduite.
+// À VÉRIFIER : la case DE (revenu brut social) est reconstituée d'après la seule déclaration 2025.
+function declData(){const r=calcC(),P=S.declMode!=='ytd',v=(y,p)=>Math.round(P?p:y);
+const ch={};r.ch.forEach(x=>ch[x.c.id]=v(x.y,x.p));
+const part=num(S.csg.part)/100,csgT=v(r.csgTY,r.csgTP);
+const L={};
+L.AA=v(r.ytd,r.hon);L.AB=0;L.AC=v(r.deb,r.debP);L.AD=L.AA-L.AB-L.AC;L.AE=0;L.AF=v(r.gai,r.gaiP);L.AG=L.AD+L.AE+L.AF;
+L.BA=ch.achats;L.BB=ch.salaires;L.BC=0;L.BD=0;L.JY=ch.impots;L.BS=0;L.BV=Math.round(csgT*(1-part));
+L.BF=ch.loyers;L.BG=ch.location;L.BW=0;
+L.L17=ch.entretien;L.L18=ch.interim;L.L20=ch.energie;L.L21=ch.honoraires;L.L22=ch.assurances;L.BH=L.L17+L.L18+L.L20+L.L21+L.L22;
+L.L23=ch.vehicule;L.L24=ch.deplacements;L.BJ=L.L23+L.L24;
+L.BT=ch.urssaf-csgT;L.BU=0;L.BZ=S.madelin==='oui'?ch.madelin:0;L.BK=L.BT+L.BU+L.BZ;
+L.L26=ch.reception;L.L27=ch.bureau;L.L28=0;L.BY=ch.cotpro;L.L30=ch.gestion;L.BM=L.L26+L.L27+L.L28+L.BY+L.L30;
+L.BN=ch.financiers;L.BP=0;
+L.BR=['BA','BB','BC','BD','JY','BS','BV','BF','BG','BH','BJ','BK','BM','BN','BP'].reduce((s,k)=>s+L[k],0);
+L.CA=Math.max(0,L.AG-L.BR);L.CF=Math.max(0,L.BR-L.AG);L.CB=0;L.CC=v(r.ri*r.t.f,r.ri);L.CD=0;L.CE=L.CA+L.CB+L.CC+L.CD;
+L.CG=0;L.CH=v(r.amY,r.amP);L.CK=0;L.DF=v(r.s1Y.r2,r.s1P.r2);L.DG=v(r.s1Y.r3,r.s1P.r3);L.DH=v(r.s1Y.g3,r.s1P.g3);L.AUT=v(r.de*r.t.f,r.de);
+L.CL=L.DF+L.DG+L.DH+L.AUT;L.CM=0;L.CN=L.CF+L.CG+L.CH+L.CK+L.CL+L.CM;L.CP=Math.max(0,L.CE-L.CN);L.CR=Math.max(0,L.CN-L.CE);
+L.KM=S.veh==='bareme'?Math.round(P?r.kmP:r.kmY):0;L.IK=S.veh==='bareme'?L.L23:0;
+L.DE=L.BT+L.BV+L.DG+L.DH;L.DB=0;const rbs=L.CP-L.CR+L.DE-L.DB;L.DD=Math.max(0,rbs);L.DC=Math.max(0,-rbs);
+L.RES=L.CP;L.DEF=L.CR;L.DA=Math.round(S.immo.reduce((s,i)=>s+num(i.val),0));
+L.EF=L.AD;L.EG=L.AF;L.EH=0;L.EN=0;L.EI=L.EF+L.EG;L.EJ=L.BA;L.EL=L.BH;L.EM=0;L.EO=L.L24+(S.veh==='bareme'?0:L.L23);L.EP=L.BM;
+L.EW=L.EJ+L.EL+L.EM+L.EO+L.EP;L.EX=L.EI-L.EW;L.JU=Math.max(0,L.EX);L.AJE=L.EI;
+L.Q5C=L.CP;L.Q5E=L.CR;
+return{L,P,r}}
+
+const RT='t',SB='s';
+function declForms(){const{L,P}=declData();const bar=S.veh==='bareme',veh=DATA?.vehicle;
+const F=[
+{f:'2042-C-PRO',t:'Déclaration de revenus : report du résultat',n:'Rubrique « Revenus non commerciaux professionnels », régime de la déclaration contrôlée.',rows:[
+['5QC','','Bénéfice (report de la ligne CP)','Q5C',RT,'RES'],['5QE','','Déficit (report de la ligne CR)','Q5E']]},
+{f:'2035',t:'Page 1 : récapitulation des éléments d’imposition',rows:[
+['1','','Résultat fiscal : bénéfice (ligne 46 de la 2035-B)','RES',RT],['1','','Résultat fiscal : déficit (ligne 47)','DEF']]},
+{f:'2035-A',t:'Cadre 1 : renseignements',rows:[
+['AJ','','Durée de l’exercice : 12 mois','',null,null,'12 mois'],['C1','','Code activité des praticiens médicaux','',null,null,'C1'],
+['AK','','Résultat déterminé d’après les règles recettes-dépenses','',null,null,'X'],['AT','','Non assujetti à la TVA','',null,null,'X'],
+['DA','','Montant des immobilisations (total col. 4 du tableau des immobilisations)','DA']]},
+{f:'2035-A',t:'Cadre 2 : recettes',rows:[
+['AA','1','Recettes encaissées, y compris les remboursements de frais','AA'],['AB','2','Débours payés pour le compte des clients','AB',null,null,null,'Aucun débours identifié dans les relevés.'],
+['AC','3','Honoraires rétrocédés','AC'],['AD','4','Montant net des recettes','AD',SB],['AE','5','Produits financiers','AE'],
+['AF','6','Gains divers (CPTS, MSP/SISA, ICPA, SNP…)','AF',null,null,null,'Détail en annexe : produits des activités annexes, redevances de collaboration…'],['AG','7','Total (lignes 4 à 6)','AG',RT]]},
+{f:'2035-A',t:'Cadre 3 : dépenses professionnelles',rows:[
+['BA','8','Achats','BA'],['BB','9','Salaires nets et avantages en nature','BB'],['BC','10','Charges sociales sur salaires','BC'],['BD','11','TVA','BD'],
+['JY','12','Contribution économique territoriale (CFE)','JY',null,null,null,DN('JY')],
+['BS','13','Autres impôts','BS',null,null,null,DN('BS')],
+['BV','14','CSG déductible','BV',null,null,null,'Estimée à partir de la CSG/CRDS saisie (Retraitements) : remplacez par l’attestation URSSAF.'],
+['BF','15','Loyer et charges locatives','BF',null,null,null,DN('BF')],
+['BG','16','Location de matériel et de mobilier','BG'],['BW','16','dont redevances de collaboration','BW'],
+['','17-19','Entretien et réparations, petit outillage','L17'],['','18','Personnel intérimaire','L18'],['','20','Chauffage, eau, gaz, électricité','L20'],
+['','21','Honoraires ne constituant pas des rétrocessions','L21'],['','22','Primes d’assurances','L22'],
+['BH','17-22','Total travaux, fournitures et services extérieurs','BH',SB],
+['','23','Frais de véhicules'+(bar?' (case « évaluation forfaitaire » cochée)':''),'L23'],['','24','Autres frais de déplacements','L24'],
+['BJ','23-24','Total transports et déplacements','BJ',SB],
+['BT','25','Charges sociales personnelles : dont obligatoires','BT',null,null,null,'Cotisations URSSAF + CARMF, hors CSG/CRDS.'],
+['BU','25','dont facultatives aux nouveaux plans d’épargne retraite','BU'],['BZ','25','dont facultatives Madelin','BZ'],
+['BK','25','Total charges sociales personnelles','BK',SB],
+['','26','Frais de réception, de représentation et de congrès','L26'],['','27','Fournitures de bureau, documentation, correspondance, téléphone','L27'],
+['','28','Frais d’actes et de contentieux','L28'],['BY','29','Cotisations syndicales et professionnelles','BY'],['','30','Autres frais divers de gestion','L30'],
+['BM','26-30','Total frais divers de gestion','BM',SB],['BN','31','Frais financiers','BN'],['BP','32','Pertes diverses','BP'],
+['BR','33','Total (lignes 8 à 32)','BR',RT]]},
+{f:'2035-B',t:'Cadre 4 : détermination du résultat',rows:[
+['CA','34','Excédent (ligne 7 − ligne 33)','CA',SB],['CB','35','Plus-values à court terme','CB'],
+['CC','36','Divers à réintégrer','CC',null,null,null,DN('CC')],
+['CD','37','Bénéfice SCM','CD'],['CE','38','Total (lignes 34 à 37)','CE',SB],
+['CF','39','Insuffisance (ligne 33 − ligne 7)','CF'],['CG','40','Frais d’établissement','CG'],['CH','41','Dotation aux amortissements','CH',null,null,null,'Report du registre des immobilisations (onglet Documents).'],
+['CK','42','Moins-values à court terme','CK'],
+['DF','43','dont médecins secteur 1 : déduction complémentaire de 2 %','DF'],['DG','43','dont médecins secteur 1 : déduction complémentaire de 3 %','DG'],
+['DH','43','dont médecins secteur 1 : abattement forfaitaire groupe III','DH'],
+['CL','43','Divers à déduire','CL',SB],['CM','44','Déficit SCM','CM'],['CN','45','Total (lignes 39 à 44)','CN',SB],
+['CP','46','Bénéfice (ligne 38 − ligne 45)','CP',RT],['CR','47','Déficit (ligne 45 − ligne 38)','CR']]},
+{f:'2035-B',t:'Cadre 7 : barème kilométrique',n:bar?`${veh?esc(veh.modele)+' · type '+esc(veh.type)+' · '+esc(veh.cv)+' CV · barème BNC · '+esc(veh.carb):'Véhicule'}.`:'Option frais réels : cadre non rempli.',rows:[
+['','','Kilométrage professionnel','KM',null,null,null,null,'km'],['A','','Indemnités kilométriques déductibles (report ligne 23)','IK']]},
+{f:'2035-B',t:'Cadre 8 : travailleurs indépendants (revenu brut social)',rows:[
+['DE','','Sommes à réintégrer','DE',null,null,null,'Reconstitué comme en 2025 : cotisations obligatoires (BT) + CSG déductible (BV) + déductions secteur 1 de 3 % (DG) et groupe III (DH).'],
+['DB','','Sommes à déduire','DB'],['DD','','Revenu brut social (positif)','DD',RT],['DC','','Revenu brut social (négatif)','DC']]},
+{f:'2035-E',t:'Valeur ajoutée (recettes supérieures à 152 500 €)',rows:[
+['EF','','Montant net des honoraires (= AD)','EF'],['EG','','Gains divers (= AF)','EG'],['EI','','Total 1','EI',SB],
+['EJ','','Achats','EJ'],['EL','','Services extérieurs, hors loyers et redevances (= BH)','EL'],
+['EM','','Loyers et redevances','EM',null,null,null,DN('EM')],['EO','','Frais de transports et de déplacements','EO',null,null,null,bar?DN('EO'):''],
+['EP','','Frais divers de gestion (= BM)','EP'],['EW','','Total 2','EW',SB],['EX','','Valeur ajoutée (total 1 − total 2)','EX',RT],
+['JU','','Valeur ajoutée assujettie à la CVAE','JU'],['AH','','Mono-établissement au sens de la CVAE','',null,null,'X'],['AJ','','Chiffre d’affaires de référence CVAE','AJE']]}];
+return{F,L,P}}
+
+function renderDecl(){if($('vDecl').hidden)return;const{F,L,P}=declForms(),Y=timeInfo().y;
+const fm=x=>Math.round(x).toLocaleString('fr-FR');
+$('declHead').textContent=`Exercice ${Y} · montants ${P?'projetés au 31/12/'+Y:'constatés au '+parseD(S.date).toLocaleDateString('fr-FR')} · en euros, sans centimes`;
+$('declForms').innerHTML=F.map(g=>`<div class="dform"><h3><span class="fcode">${esc(g.f)}</span> ${esc(g.t)}</h3>${g.n?`<p class="dnote">${g.n}</p>`:''}
+<div class="scroll"><table class="dt decl"><thead><tr><th>Case</th><th>Ligne</th><th>Libellé</th><th>${Y}</th><th>Réel ${DATA?.refYear||'N-1'}</th></tr></thead><tbody>${
+g.rows.map(([c,l,lab,k,cls,refk,txt,note,unit])=>{const val=txt||(k?fm(L[k])+(unit?' '+unit:''):''),rk=refk||k,ref=k&&D25[rk]!=null?fm(D25[rk])+(unit?' '+unit:''):txt&&D25[c+'_txt']?D25[c+'_txt']:'';
+const empty=!txt&&k&&!L[k]&&!D25[rk];
+return `<tr class="${cls==='t'?'tot':cls==='s'?'sub':''}${empty?' zero':''}"><td class="cc">${esc(c)}</td><td>${esc(l)}</td><td class="lb">${esc(lab)}${note?`<small>${esc(note)}</small>`:''}</td><td class="v">${val}</td><td class="rf">${ref}</td></tr>`}).join('')}</tbody></table></div></div>`).join('')+
+`<div class="dform"><h3><span class="fcode">2035</span> Page 2 : tableau des immobilisations et amortissements</h3><div class="scroll">${immoTable()}</div></div>`;
+const chk=Math.round(calcC()[P?'benP':'benY']);$('declChk').textContent=`Contrôle : bénéfice de la ligne CP ${fm(L.CP)} € — bénéfice calculé par l’application ${fm(chk)} € (écart d’arrondi ${fm(L.CP-chk)} €).`}
+function immoTable(){const R=regData(),f=x=>Math.round(x).toLocaleString('fr-FR'),dd=d=>d?d.slice(8,10)+d.slice(5,7)+d.slice(0,4):'';
+return `<table class="dt decl"><thead><tr><th>Nature</th><th>Date (JJMMAAAA)</th><th>Prix payé TTC</th><th>Base amortissable</th><th>Mode</th><th>Taux</th><th>Antérieurs</th><th>De l’année</th></tr></thead><tbody>${
+R.rows.map(r=>`<tr><td class="lb">${esc(r.l.toUpperCase())}</td><td>${dd(r.d)}</td><td class="v">${f(r.v)}</td><td class="v">${f(r.v)}</td><td>${r.m==='Linéaire'?'L':r.m==='Dégressif'?'D':''}</td><td>${r.taux===''?'':String(r.taux.toFixed?r.taux.toFixed(2):r.taux)}</td><td class="v">${r.ant?f(r.ant):''}</td><td class="v">${r.dot?f(r.dot):''}</td></tr>`).join('')
+}</tbody><tfoot><tr><td colspan="2">Total · dotation nette à reporter ligne CH</td><td class="v">${f(R.T.v)}</td><td class="v">${f(R.T.v)}</td><td colspan="2"></td><td class="v">${f(R.T.ant)}</td><td class="v">${f(R.T.dot)}</td></tr></tfoot></table>`}
+function declTSV(sep){const{F,L}=declForms(),c=sep===';'?csvs:x=>String(x??'');const Y=timeInfo().y;
+return[['Formulaire','Case','Ligne','Libellé',String(Y),'Réel '+(DATA?.refYear||'N-1')].join(sep),...F.flatMap(g=>g.rows.map(([cd,l,lab,k,,refk,txt])=>[g.f,cd,l,c(lab),txt||(k?Math.round(L[k]):''),k&&D25[refk||k]!=null?D25[refk||k]:''].join(sep)))].join('\r\n')}
+S.declMode??='proj';
+if(framed){document.querySelectorAll('[data-ddl],[data-dprint]').forEach(b=>b.hidden=true)}
+$('vDecl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const Y=timeInfo().y;
+if(b.dataset.ddl!=null)dl(`declaration-2035-${Y}.csv`,declTSV(';'));
+if(b.dataset.dprint!=null){document.body.dataset.print='decl';setTimeout(()=>{try{window.print()}catch(_){}},50)}
+if(b.dataset.dcopy!=null){try{await navigator.clipboard.writeText(declTSV('\t'));$('declmsg').textContent='Copié.'}catch(_){$('declmsg').textContent='Copie refusée par le navigateur.'}}});
+// Une dépense importée ou saisie réduit le « reste à payer » de sa rubrique, pour ne pas la compter deux fois.
+function consumeReste(c,amt){const r=S.ch.find(x=>x.id===c);if(!r||r.mode!=='reste'||!(amt>0)||!(num(r.val)>0))return'';const before=num(r.val),after=Math.max(0,Math.round((before-amt)*100)/100);r.val=after;return `Reste à payer « ${(RUB.find(z=>z[0]===c)||[,c])[1]} » ramené de ${fmt(before)} à ${fmt(after)}.`}
+// ---- opérations manuelles ----
+const PRE={esp:['hon','Espèces encaissées (non déposées)',false],loyer:['loyers','Loyer du cabinet',true],interim:['interim','Personnel intérimaire',false],autre:['achats','',false]};
+$('mcat').innerHTML=CATS.filter(([v])=>v!=='perso'&&v!=='verif').map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+$('mdate').value=S.date;
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.preset];$('mcat').value=p[0];$('mlib').value=p[1];$('mrep').checked=p[2];
+document.querySelectorAll('#presets button').forEach(x=>x.setAttribute('aria-pressed',x===b));(p[1]?$('mamt'):$('mlib')).focus()});
+function manRefresh(){refreshOps();applyOps();renderForms();renderSum();renderOps();renderManual();update()}
+$('manf').addEventListener('submit',e=>{e.preventDefault();const d=$('mdate').value,l=$('mlib').value.trim(),a=Math.abs(num($('mamt').value)),c=$('mcat').value;
+if(!d||!l||!a){$('manmsg').textContent='Renseignez la date, le libellé et le montant.';return}
+const sg=c==='hon'||c==='gains'?1:-1,dates=[d];
+if($('mrep').checked){const[y,m,dd]=d.split('-').map(Number);for(let k=m+1;k<=12;k++){const last=new Date(y,k,0).getDate();dates.push(`${y}-${String(k).padStart(2,'0')}-${String(Math.min(dd,last)).padStart(2,'0')}`)}}
+dates.forEach(x=>S.manual.push([x,l,Math.round(sg*a*100)/100,c,'m']));
+const used=consumeReste(c,dates.filter(x=>x.startsWith(String(timeInfo().y))).length*a);if(used)$('manmsg').dataset.extra=used;
+manRefresh();
+$('manmsg').textContent=`${dates.length} opération${dates.length>1?'s':''} ajoutée${dates.length>1?'s':''} : ${CL[c]||c}, ${fmt(sg*a*dates.length)} au total.`+($('manmsg').dataset.extra?' '+$('manmsg').dataset.extra:'');delete $('manmsg').dataset.extra;$('mamt').value=''});
+function renderManual(){const L=S.manual.map((o,i)=>({o,i})).sort((a,b)=>a.o[0]<b.o[0]?-1:a.o[0]>b.o[0]?1:0);
+$('mantab').tBodies[0].innerHTML=L.length?L.map(({o,i})=>`<tr><td>${esc(parseD(o[0]).toLocaleDateString('fr-FR'))}</td><td class="lb">${esc(o[1])}</td><td>${esc(CL[o[3]]||o[3])}</td><td class="${o[2]<0?'neg':''}">${esc(o[2].toLocaleString('fr-FR',{minimumFractionDigits:2}))}</td><td><button class="x" type="button" data-mdel="${i}" aria-label="Supprimer ${esc(o[1])}">×</button></td></tr>`).join('')+`<tr><td colspan="3"><b>Total</b></td><td><b>${esc(fmt(S.manual.reduce((s,o)=>s+o[2],0)))}</b></td><td></td></tr>`:'<tr><td class="hint">Aucune opération saisie.</td></tr>'}
+$('mantab').addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(!b)return;const k=+b.dataset.mdel,o=S.manual[k];prev=JSON.stringify(S);S.manual.splice(k,1);manRefresh();
+$('manmsg').innerHTML=`« ${esc(o[1])} » supprimée. <button type="button" class="lk" id="undoMan" style="color:var(--pink)">Annuler</button>`;
+$('undoMan').addEventListener('click',()=>{S=JSON.parse(prev);prev=null;manRefresh();$('manmsg').textContent='Suppression annulée.'})});
+$('fyear').addEventListener('change',renderOps);
+renderManual();
+function route(){const v=location.hash==='#operations'?'ops':location.hash==='#documents'?'docs':location.hash==='#declaration'?'decl':'est';$('vDecl').hidden=v!=='decl';$('vEst').hidden=v!=='est';$('vOps').hidden=v!=='ops';$('vDocs').hidden=v!=='docs';$('tabs').dataset.v=v;
+document.querySelectorAll('.tab').forEach(t=>{if(t.dataset.tab===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});if(v==='docs')renderDocs();if(v==='decl')renderDecl()}
+window.addEventListener('hashchange',()=>{route();const h=location.hash.slice(1);if(h&&h!=='operations'&&h!=='estimation'&&h!=='documents'&&h!=='declaration'){const t=document.getElementById(h);t&&t.scrollIntoView()}else window.scrollTo(0,document.getElementById('tabs').offsetTop)});
+route();
+function badge(){let n=0;const Y=String(timeInfo().y);OPS.forEach((o,i)=>{if(o[0].startsWith(Y)&&catOf(i)==='verif')n++});const b=$('opsBadge');b.hidden=!n;b.textContent=n;b.title=n+' opération(s) à vérifier'}
+/*IMPORT*/
+refreshOps();applyOps();renderForms();renderSum();renderOps();update();
+}
+})();
+</script>
+</body>
+</html>
