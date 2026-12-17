@@ -4,3 +4,5 @@ tests/
 build.py
 README.md
 LICENSE
+wrangler.jsonc
+.assetsignore

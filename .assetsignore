@@ -1,0 +1,21 @@
+# Seule l'application est publiée sur Cloudflare (équivalent de .vercelignore).
+.git
+.gitignore
+.assetsignore
+.vercelignore
+.nojekyll
+.wrangler
+node_modules
+wrangler.jsonc
+src
+tests
+build.py
+README.md
+LICENSE
+# Sécurité : données et secrets, déjà exclus du dépôt par .gitignore.
+data.json
+*.pw
+.pw
+prive
+build
+*.pdf
