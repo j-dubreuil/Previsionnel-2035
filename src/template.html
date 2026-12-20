@@ -13,7 +13,7 @@
    PICTURE: grand bénéfice projeté + cascade recettes → charges → bénéfice dans une bande bleu nuit
    COLOUR and TYPE: deep sea #0a2540, sky #8fd3ff, white, signal pink #ff5c8a ; police système (aucune police externe), 300 très grand + 400/600
    LAYOUT: bande résultat pleine largeur, puis colonne de saisie par blocs de la déclaration, synthèse en fin */
-:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:light-dark(#c2185b,#ff7aa0);--acc:light-dark(#1d6fd1,#8fd3ff);--onacc:light-dark(#fff,#0a2540);
 --bg:light-dark(#ffffff,#071b30);--ink:light-dark(#0a2540,#e8f1fa);--mut:light-dark(#4a6178,#9bb3c9);
 --line:light-dark(#dbe4ee,#1d3753);--field:light-dark(#f3f7fb,#0d2640);--soft:light-dark(#eef4fa,#0b2239)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -28,6 +28,7 @@ h2{font-size:clamp(24px,3vw,32px);font-weight:500}
 .hero{background:var(--sea);color:#fff}
 .hero h1{font-size:18px;font-weight:600;color:var(--sky)}
 .hero .sub{color:#b9cde0;margin:4px 0 0}
+.hero{border-bottom:4px solid var(--sky)}.hero .famille{display:inline-block;margin-bottom:6px;color:var(--sky);text-decoration:none;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}.hero .famille:hover{text-decoration:underline}
 .top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:28px;align-items:start}
 .big{font-size:clamp(48px,8.5vw,104px);font-weight:300;line-height:1;letter-spacing:-.02em;white-space:nowrap}
 .lbl{color:#b9cde0;font-size:15px}
@@ -57,7 +58,7 @@ section:last-of-type{border-bottom:0}
 label.f{display:grid;gap:6px;font-size:14px;color:var(--mut)}
 input,select{font:inherit;font-size:16px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
 input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input:disabled{opacity:.45}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
@@ -75,10 +76,10 @@ input:disabled{opacity:.45}
 .x{width:44px;height:44px;border:0;background:transparent;color:var(--mut);font-size:22px;border-radius:8px;cursor:pointer}
 .x:hover{background:var(--soft);color:var(--pink)}
 .btn{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-.btn.pri{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
 .toast{font-size:14px;color:var(--mut)}
-.toast button{font:inherit;color:var(--pink);background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
+.toast button{font:inherit;color:var(--acc);background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal}
@@ -108,7 +109,7 @@ table.ops tr.ex td{opacity:.6}
 :root:not([data-theme=light]) .tab[aria-current=page]{background:light-dark(var(--sea),var(--sky));color:light-dark(#fff,var(--sea))}
 .tabs .sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 6px}
 .tabs:not([data-v=est]) .sec,.tabs:not([data-v=est]) .sep{display:none}
-.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--pink);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--acc);color:var(--onacc);font-size:12px;line-height:20px;text-align:center}
 .opsv{border-bottom:0}
 .kmap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px}
 .kmap .pend{font-size:14px;color:light-dark(#b3135a,var(--pink))}.kmap .done{font-size:14px;color:light-dark(#1b7a3d,#7fd89b)}
@@ -156,6 +157,7 @@ table.mant td{padding:8px 6px}
 <body>
 <header class="band hero">
 <div class="wrap">
+<a class="famille" href="https://j-dubreuil.github.io/?c=outils-gestion-entreprise">Outils de gestion d'entreprise</a>
 <h1>Bénéfice BNC projeté — déclaration 2035</h1>
 <p class="sub" id="sub">Estimation au 31 décembre, en comptabilité de trésorerie</p>
 <form id="lock" class="lock" hidden><span class="lt">Données personnelles chiffrées.</span><input type="password" id="pw" placeholder="Mot de passe" autocomplete="current-password" aria-label="Mot de passe"><label class="rm"><input type="checkbox" id="pwr"> Se souvenir sur cet appareil</label><button class="btn pri" type="submit">Déverrouiller</button><span id="pwmsg" aria-live="polite"></span></form>
@@ -287,7 +289,7 @@ table.mant td{padding:8px 6px}
 <section id="synthese">
 <h2>Synthèse, ligne par ligne</h2>
 <p class="lead">Ce qui est constaté à date, ce qui est projeté au 31 décembre, et le réel de l’année précédente arrêté par l’expert-comptable, s’il est connu.<span id="synnote"></span></p>
-<div class="scroll"><table id="tab"><thead><tr><th>Rubrique</th><th>À date</th><th>Projeté 31/12</th><th id="refh">Réel N-1</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Synthèse par rubrique"><table id="tab"><thead><tr><th>Rubrique</th><th>À date</th><th>Projeté 31/12</th><th id="refh">Réel N-1</th></tr></thead><tbody></tbody></table></div>
 <div class="acts"><button class="btn pri" type="button" id="copy">Copier la synthèse</button><span class="toast" id="ctoast" aria-live="polite"></span></div>
 <p class="foot" style="margin-top:24px">Prototype d’estimation. Il ne traite pas les plus-values et moins-values de cession, la TVA (recettes et dépenses à saisir TTC si vous n’y êtes pas assujetti), l’usage mixte d’un véhicule ou d’un local, ni les exercices incomplets. Pour la déclaration réelle, rapprochez-vous de votre expert-comptable ou de votre AGA.</p>
 </section>
@@ -844,7 +846,7 @@ $('manmsg').textContent=`${dates.length} opération${dates.length>1?'s':''} ajou
 function renderManual(){const L=S.manual.map((o,i)=>({o,i})).sort((a,b)=>a.o[0]<b.o[0]?-1:a.o[0]>b.o[0]?1:0);
 $('mantab').tBodies[0].innerHTML=L.length?L.map(({o,i})=>`<tr><td>${esc(parseD(o[0]).toLocaleDateString('fr-FR'))}</td><td class="lb">${esc(o[1])}</td><td>${esc(CL[o[3]]||o[3])}</td><td class="${o[2]<0?'neg':''}">${esc(o[2].toLocaleString('fr-FR',{minimumFractionDigits:2}))}</td><td><button class="x" type="button" data-mdel="${i}" aria-label="Supprimer ${esc(o[1])}">×</button></td></tr>`).join('')+`<tr><td colspan="3"><b>Total</b></td><td><b>${esc(fmt(S.manual.reduce((s,o)=>s+o[2],0)))}</b></td><td></td></tr>`:'<tr><td class="hint">Aucune opération saisie.</td></tr>'}
 $('mantab').addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(!b)return;const k=+b.dataset.mdel,o=S.manual[k];prev=JSON.stringify(S);S.manual.splice(k,1);manRefresh();
-$('manmsg').innerHTML=`« ${esc(o[1])} » supprimée. <button type="button" class="lk" id="undoMan" style="color:var(--pink)">Annuler</button>`;
+$('manmsg').innerHTML=`« ${esc(o[1])} » supprimée. <button type="button" class="lk" id="undoMan" style="color:var(--acc)">Annuler</button>`;
 $('undoMan').addEventListener('click',()=>{S=JSON.parse(prev);prev=null;manRefresh();$('manmsg').textContent='Suppression annulée.'})});
 $('fyear').addEventListener('change',renderOps);
 renderManual();
